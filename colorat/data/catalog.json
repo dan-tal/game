@@ -1390,6 +1390,146 @@
   "say": "Iglu"
  },
  {
+  "id": "mos-craciun",
+  "title": "Moș Crăciun",
+  "category": "craciun",
+  "tags": "moș crăciun cadouri iarnă sărbători barbă căciulă",
+  "file": "pages/mos-craciun.svg",
+  "color": "pages/mos-craciun.c.svg",
+  "learn": true,
+  "say": "Moș Crăciun"
+ },
+ {
+  "id": "ren",
+  "title": "Ren",
+  "category": "craciun",
+  "tags": "ren renul rudolf coarne sanie iarnă sărbători",
+  "file": "pages/ren.svg",
+  "color": "pages/ren.c.svg",
+  "learn": true,
+  "say": "Ren"
+ },
+ {
+  "id": "brad-impodobit",
+  "title": "Brad împodobit",
+  "category": "craciun",
+  "tags": "brad globuri stea cadouri iarnă sărbători",
+  "file": "pages/brad-impodobit.svg",
+  "color": "pages/brad-impodobit.c.svg",
+  "learn": true,
+  "say": "Brad împodobit"
+ },
+ {
+  "id": "cadou",
+  "title": "Cadou",
+  "category": "craciun",
+  "tags": "pachet fundă surpriză sărbători ziua de naștere",
+  "file": "pages/cadou.svg",
+  "color": "pages/cadou.c.svg",
+  "learn": true,
+  "say": "Cadou"
+ },
+ {
+  "id": "ciorap",
+  "title": "Ciorap de Crăciun",
+  "category": "craciun",
+  "tags": "ciorap șemineu cadouri moș iarnă",
+  "file": "pages/ciorap.svg",
+  "color": "pages/ciorap.c.svg",
+  "learn": true,
+  "say": "Ciorap de Crăciun"
+ },
+ {
+  "id": "clopotel",
+  "title": "Clopoțel",
+  "category": "craciun",
+  "tags": "clopot clopoței iarnă sărbători fundă",
+  "file": "pages/clopotel.svg",
+  "color": "pages/clopotel.c.svg",
+  "learn": true,
+  "say": "Clopoțel"
+ },
+ {
+  "id": "coronita",
+  "title": "Coroniță de Crăciun",
+  "category": "craciun",
+  "tags": "coroniță ușă iarnă sărbători fundă fructe roșii",
+  "file": "pages/coronita.svg",
+  "color": "pages/coronita.c.svg",
+  "learn": true,
+  "say": "Coroniță de Crăciun"
+ },
+ {
+  "id": "acadele",
+  "title": "Acadele",
+  "category": "craciun",
+  "tags": "bastonaș dulciuri zahăr iarnă sărbători",
+  "file": "pages/acadele.svg",
+  "color": "pages/acadele.c.svg",
+  "learn": true,
+  "say": "Acadele"
+ },
+ {
+  "id": "turta-dulce",
+  "title": "Omuleț de turtă dulce",
+  "category": "craciun",
+  "tags": "turtă dulce biscuit prăjitură dulce iarnă",
+  "file": "pages/turta-dulce.svg",
+  "color": "pages/turta-dulce.c.svg",
+  "learn": true,
+  "say": "Omuleț de turtă dulce"
+ },
+ {
+  "id": "sanie",
+  "title": "Sania lui Moș Crăciun",
+  "category": "craciun",
+  "tags": "sanie cadouri zăpadă iarnă sac",
+  "file": "pages/sanie.svg",
+  "color": "pages/sanie.c.svg",
+  "learn": true,
+  "say": "Sania lui Moș Crăciun"
+ },
+ {
+  "id": "glob",
+  "title": "Glob de Crăciun",
+  "category": "craciun",
+  "tags": "glob brad ornament iarnă sărbători",
+  "file": "pages/glob.svg",
+  "color": "pages/glob.c.svg",
+  "learn": true,
+  "say": "Glob de Crăciun"
+ },
+ {
+  "id": "ingeras",
+  "title": "Îngeraș",
+  "category": "craciun",
+  "tags": "înger aripi stea cer sărbători",
+  "file": "pages/ingeras.svg",
+  "color": "pages/ingeras.c.svg",
+  "learn": true,
+  "say": "Îngeraș"
+ },
+ {
+  "id": "casa-turta-dulce",
+  "title": "Căsuță de turtă dulce",
+  "category": "craciun",
+  "tags": "casă turtă dulce bomboane iarnă dulciuri",
+  "file": "pages/casa-turta-dulce.svg",
+  "color": "pages/casa-turta-dulce.c.svg",
+  "learn": true,
+  "say": "Căsuță de turtă dulce"
+ },
+ {
+  "id": "lumanare",
+  "title": "Lumânare de Crăciun",
+  "category": "craciun",
+  "tags": "lumânare flacără iarnă sărbători frunze",
+  "file": "pages/lumanare.svg",
+  "color": "pages/lumanare.c.svg",
+  "learn": true,
+  "say": "Lumânare de Crăciun"
+ },
+ {
   "id": "cerc",
   "title": "Cerc",
   "category": "forme",

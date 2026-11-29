@@ -15,11 +15,13 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 #cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 12px}
 .chip{font-size:17px;padding:7px 14px;border-radius:24px;border:3px solid var(--line);background:#fff;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-#tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 12px;background:#fff8ece8;backdrop-filter:blur(4px);border-bottom:2px solid var(--line)}
-#tools button,#tools select{font-size:16px;padding:8px 12px;border-radius:12px;border:3px solid var(--line);background:#fff;cursor:pointer;font-family:inherit}
+#tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 12px;background:#fff8ece8;backdrop-filter:blur(4px);border-bottom:2px solid var(--line)}
+#tools button,#tools select{font-size:15px;padding:6px 10px;max-width:100%;border-radius:12px;border:3px solid var(--line);background:#fff;cursor:pointer;font-family:inherit}
 #tools button.main{background:var(--ok);border-color:var(--ok);color:#fff}
 #tools button:disabled{opacity:.45;cursor:default}
-#count{opacity:.7;font-size:15px}
+#count{opacity:.7;font-size:15px;flex:1 1 100%;text-align:center}
+#tools select{flex:1 1 100%}
+@media(min-width:900px){#count{flex:0 0 auto}#tools select{flex:0 1 auto}}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;padding:14px 16px 40px;max-width:1300px;margin:auto}
 .card{position:relative;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;text-align:center;transition:transform .1s}
 .card:hover{transform:scale(1.03);border-color:var(--accent)}
@@ -30,7 +32,7 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 .card.sel .ck{background:var(--ok);border-color:var(--ok)}
 .card.sel .ck::after{content:"✓"}
 #empty{text-align:center;font-size:22px;padding:40px;display:none}
-#viewer{position:fixed;inset:0;background:#fff8ecf2;display:none;flex-direction:column;z-index:10}
+#viewer{position:fixed;inset:0 0 var(--nav-h,0px) 0;background:#fff8ecf2;display:none;flex-direction:column;z-index:10}
 #viewer.open{display:flex}
 #bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px;background:#fff;border-bottom:3px solid var(--line)}
 #bar button{font-size:17px;padding:8px 12px;border-radius:12px;border:3px solid var(--line);background:#fff;cursor:pointer}
@@ -72,7 +74,7 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 <div id="cats"></div>
 <div id="tools">
  <span id="count"></span>
- <button id="selall">☑ Selectează tot ce se vede</button>
+ <button id="selall">☑ Selectează tot</button>
  <button id="selnone">☐ Deselectează</button>
  <select id="mode" title="Cum se printează">
   <option value="duo">2 pe pagină: model colorat sus + contur jos</option>
@@ -104,7 +106,7 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 <script src="nav.js" data-active="planse"></script>
 
 <script>
-const CATS=[["toate","🌈 Toate"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe și legume"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"],["mandale","🌀 Mandale (7+)"],["scris","✏️ Scris de mână (7+)"],["matematica","➕ Matematică"],["logica","🧩 Săgeți și logică"]];
+const CATS=[["toate","🌈 Toate"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe și legume"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["craciun","🎄 Crăciun"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"],["mandale","🌀 Mandale (7+)"],["scris","✏️ Scris de mână (7+)"],["matematica","➕ Matematică"],["logica","🧩 Săgeți și logică"]];
 const COLORS=["#e53935","#fb8c00","#fdd835","#7cb342","#2e7d32","#00acc1","#1e88e5","#3949ab","#8e24aa","#ec407a","#8d6e63","#212121","#9e9e9e","#ffffff"];
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const $=id=>document.getElementById(id);
@@ -217,7 +219,7 @@ async function printItems(items){
  setTimeout(()=>window.print(),150);
 }
 /* ---------- pentru decupat: fiecare parte a desenului pe foaie separat ---------- */
-const FIG=["animale","povesti","fructe","vehicule","natura","forme","roboti","dinozauri"];
+const FIG=["animale","povesti","fructe","vehicule","natura","craciun","forme","roboti","dinozauri"];
 const CUT_S=0.2,CUT_M=14; // mm pe unitate SVG (800 unități = 160 mm), margine în unități
 function cutSheets(title,markup,cmarkup,colored){
  const host=document.createElement("div");
