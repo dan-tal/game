@@ -77,7 +77,7 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:
 
 <script>
 const $=id=>document.getElementById(id);
-const CATS=[["toate","🌈 Toate"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["craciun","🎄 Crăciun"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"]];
+const CATS=[["toate","🌈 Toate"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["craciun","🎄 Crăciun"],["iarna","❄️ Iarnă"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"]];
 let all=[],learned=new Set(),cat="toate",queue=[],cur=null,voice=null,voices=[];
 try{learned=new Set(JSON.parse(localStorage.getItem("learned")||"[]"));cat=localStorage.getItem("lcat")||"toate"}catch(e){}
 const save=()=>{try{localStorage.setItem("learned",JSON.stringify([...learned]));localStorage.setItem("lcat",cat)}catch(e){}};

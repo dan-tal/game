@@ -30,6 +30,7 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 .card b{display:block;margin-top:4px}
 .ck{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:9px;border:3px solid #cdbb98;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;cursor:pointer}
 .card.sel .ck{background:var(--ok);border-color:var(--ok)}
+.fv{position:absolute;top:6px;right:8px;font-size:22px;line-height:1;cursor:pointer;filter:drop-shadow(0 0 2px #fff)}
 .card.sel .ck::after{content:"✓"}
 #empty{text-align:center;font-size:22px;padding:40px;display:none}
 #viewer{position:fixed;inset:0 0 var(--nav-h,0px) 0;background:#fff8ecf2;display:none;flex-direction:column;z-index:10}
@@ -77,11 +78,15 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
  <button id="selall">☑ Selectează tot</button>
  <button id="selnone">☐ Deselectează</button>
  <select id="mode" title="Cum se printează">
-  <option value="duo">2 pe pagină: model colorat sus + contur jos</option>
-  <option value="one">Doar contur, 1 pe pagină</option>
-  <option value="two">Doar contur, 2 pe pagină</option>
-  <option value="cut">✂ Decupat: piese de colorat + model colorat (desene)</option>
-  <option value="cutc">✂ Decupat: piese deja colorate + model (desene)</option>
+  <optgroup label="Printare simplă">
+   <option value="duo">2 pe pagină: model sus + contur jos</option>
+   <option value="one">Doar contur, 1 pe pagină</option>
+   <option value="two">Doar contur, 2 pe pagină</option>
+  </optgroup>
+  <optgroup label="✂ Pentru decupat (desene)">
+   <option value="cut">Piese de colorat + model colorat</option>
+   <option value="cutc">Piese deja colorate + model</option>
+  </optgroup>
  </select>
  <button id="printsel" class="main" disabled>🖨 Printează selecția</button>
  <button id="printall" class="main">🖨 Printează tot ce se vede</button>
@@ -106,12 +111,14 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 <script src="nav.js" data-active="planse"></script>
 
 <script>
-const CATS=[["toate","🌈 Toate"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe și legume"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["craciun","🎄 Crăciun"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"],["mandale","🌀 Mandale (7+)"],["scris","✏️ Scris de mână (7+)"],["matematica","➕ Matematică"],["logica","🧩 Săgeți și logică"]];
+const CATS=[["toate","🌈 Toate"],["fav","⭐ Favorite"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe și legume"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["craciun","🎄 Crăciun"],["iarna","❄️ Iarnă"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"],["mandale","🌀 Mandale (7+)"],["scris","✏️ Scris de mână (7+)"],["matematica","➕ Matematică"],["logica","🧩 Săgeți și logică"]];
 const COLORS=["#e53935","#fb8c00","#fdd835","#7cb342","#2e7d32","#00acc1","#1e88e5","#3949ab","#8e24aa","#ec407a","#8d6e63","#212121","#9e9e9e","#ffffff"];
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const $=id=>document.getElementById(id);
 let all=[],cat="toate",shown=[],cur=-1,color=COLORS[0],sel=new Set(),showModel=false;
 try{sel=new Set(JSON.parse(localStorage.getItem("sel")||"[]"))}catch(e){}
+let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem("fav")||"[]"))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem("fav",JSON.stringify([...fav]))}catch(e){}};
 const saveSel=()=>{try{localStorage.setItem("sel",JSON.stringify([...sel]))}catch(e){}};
 try{$("mode").value=localStorage.getItem("mode")||"duo"}catch(e){}
 $("mode").onchange=()=>{try{localStorage.setItem("mode",$("mode").value)}catch(e){}};
@@ -124,8 +131,8 @@ $("q").oninput=render;
 
 function render(){
  const words=norm($("q").value).split(/\s+/).filter(Boolean);
- shown=all.filter(x=>(cat==="toate"||x.category===cat)&&words.every(w=>x.hay.includes(w)));
- $("grid").innerHTML=shown.map((x,i)=>`<div class="card${sel.has(x.id)?" sel":""}" data-i="${i}"><div class="ck" data-ck="1"></div><img loading="lazy" src="data/${x.file}" alt=""><b>${x.title}</b></div>`).join("");
+ shown=all.filter(x=>(cat==="toate"||(cat==="fav"?fav.has(x.id):x.category===cat))&&words.every(w=>x.hay.includes(w)));
+ $("grid").innerHTML=shown.map((x,i)=>`<div class="card${sel.has(x.id)?" sel":""}" data-i="${i}"><div class="ck" data-ck="1"></div><div class="fv${fav.has(x.id)?" on":""}" data-fv="1">${fav.has(x.id)?"⭐":"☆"}</div><img loading="lazy" src="data/${x.file}" alt=""><b>${x.title}</b></div>`).join("");
  $("empty").style.display=shown.length?"none":"block";
  updateTools();
 }
@@ -140,7 +147,8 @@ function toggle(id){sel.has(id)?sel.delete(id):sel.add(id);saveSel()}
 $("grid").onclick=e=>{
  const c=e.target.closest(".card");if(!c)return;
  const x=shown[+c.dataset.i];
- if(e.target.dataset.ck){toggle(x.id);c.classList.toggle("sel",sel.has(x.id));updateTools()}
+ if(e.target.dataset.fv){fav.has(x.id)?fav.delete(x.id):fav.add(x.id);saveFav();if(cat==="fav")render();else{e.target.textContent=fav.has(x.id)?"⭐":"☆"}}
+ else if(e.target.dataset.ck){toggle(x.id);c.classList.toggle("sel",sel.has(x.id));updateTools()}
  else openItem(+c.dataset.i);
 };
 $("selall").onclick=()=>{shown.forEach(x=>sel.add(x.id));saveSel();render()};
@@ -197,7 +205,9 @@ async function printItems(items){
  pa.textContent="Se pregătește…";document.body.classList.add("printing");
  const out=[];let pend=null;
  const flush=()=>{if(pend){out.push(`<div class="sheet one">${pend}</div>`);pend=null}};
+ let pn=0;
  for(const x of items){
+  pa.textContent="Se pregătește "+(++pn)+" / "+items.length+"…";
   if((mode==="cut"||mode==="cutc")&&FIG.includes(x.category)){flush();out.push(...cutSheets(x.title,await get(x.file),x.color?await get(x.color):null,mode==="cutc"));continue}
   const portrait=["scris","matematica","logica"].includes(x.category);
   const o=await get(x.file);
@@ -219,7 +229,7 @@ async function printItems(items){
  setTimeout(()=>window.print(),150);
 }
 /* ---------- pentru decupat: fiecare parte a desenului pe foaie separat ---------- */
-const FIG=["animale","povesti","fructe","vehicule","natura","craciun","forme","roboti","dinozauri"];
+const FIG=["animale","povesti","fructe","vehicule","natura","craciun","iarna","forme","roboti","dinozauri"];
 const CUT_S=0.2,CUT_M=14; // mm pe unitate SVG (800 unități = 160 mm), margine în unități
 function cutSheets(title,markup,cmarkup,colored){
  const host=document.createElement("div");
@@ -244,22 +254,27 @@ function cutSheets(title,markup,cmarkup,colored){
  let ckids=null,ccss=css;
  if(cmarkup){const h2=document.createElement("div");h2.innerHTML=cmarkup;const s2=h2.querySelector("svg");ckids=[...s2.children]}
  host.remove();
- const S=CUT_S,M=CUT_M;
- const cells=[];
- if(cmarkup)cells.push({n:"Model",w:80,h:85,svg:cmarkup.replace("<svg ",'<svg width="80mm" height="80mm" style="outline:none" ')});
- pieces.forEach((p,i)=>{
-  const b=p.b,vw=b.w+2*M,vh=b.h+2*M;
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x-M} ${b.y-M} ${vw} ${vh}" width="${vw*S}mm" height="${vh*S}mm">${css}${(colored&&ckids?[kids.indexOf(p.el),...p.items.map(e=>kids.indexOf(e))].map(i=>ckids[i]||kids[i]):[p.el,...p.items]).map(e=>e.outerHTML).join("")}</svg>`;
-  cells.push({n:i+1,w:vw*S,h:vh*S+5,svg:s});
- });
- const PW=190,PH=277,TOP=12,GAP=4;
- const pages=[];let pg=[],x=0,y=TOP,rowH=0;
- for(const c of cells){
-  if(x>0&&x+c.w>PW){x=0;y+=rowH+GAP;rowH=0}
-  if(y>TOP&&y+c.h>PH){pages.push(pg);pg=[];x=0;y=TOP;rowH=0}
-  pg.push({...c,x,y});x+=c.w+GAP;rowH=Math.max(rowH,c.h);
- }
- if(pg.length)pages.push(pg);
+ const M=CUT_M,PW=190,PH=277,TOP=12,GAP=4;
+ const build=S=>{
+  const cells=[];
+  if(cmarkup){const m=Math.max(45,Math.min(90,400*S));cells.push({n:"Model",w:m,h:m+5,svg:cmarkup.replace("<svg ",`<svg width="${m}mm" height="${m}mm" style="outline:none" `)})}
+  pieces.forEach((p,i)=>{
+   const b=p.b,vw=b.w+2*M,vh=b.h+2*M;
+   const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x-M} ${b.y-M} ${vw} ${vh}" width="${vw*S}mm" height="${vh*S}mm">${css}${(colored&&ckids?[kids.indexOf(p.el),...p.items.map(e=>kids.indexOf(e))].map(i=>ckids[i]||kids[i]):[p.el,...p.items]).map(e=>e.outerHTML).join("")}</svg>`;
+   cells.push({n:i+1,w:vw*S,h:vh*S+5,svg:s});
+  });
+  const pages=[];let pg=[],x=0,y=TOP,rowH=0;
+  for(const c of cells){
+   if(x>0&&x+c.w>PW){x=0;y+=rowH+GAP;rowH=0}
+   if(y>TOP&&y+c.h>PH){pages.push(pg);pg=[];x=0;y=TOP;rowH=0}
+   pg.push({...c,x,y});x+=c.w+GAP;rowH=Math.max(rowH,c.h);
+  }
+  if(pg.length)pages.push(pg);
+  return pages;
+ };
+ // cea mai mare scară la care totul încape pe o singură foaie
+ let pages;
+ for(let S=0.3;S>=0.06;S-=0.01){pages=build(S);if(pages.length===1)break}
  return pages.map((p,pi)=>`<div class="sheet cut"><div class="cuthead">✂ ${title} — decupează piesele, apoi lipește-le${pages.length>1?" ("+(pi+1)+"/"+pages.length+")":""}</div>${p.map(c=>`<div class="pc" style="left:${c.x}mm;top:${c.y}mm"><b>${c.n}</b>${c.svg}</div>`).join("")}</div>`);
 }
 $("printsel").onclick=()=>printItems(all.filter(x=>sel.has(x.id)));
@@ -267,6 +282,7 @@ $("printall").onclick=()=>{
  if(shown.length>40&&!confirm("Se pregătesc "+shown.length+" planșe pentru printare. Continui?"))return;
  printItems(shown);
 };
+document.addEventListener("keydown",e=>{if(!$("viewer").classList.contains("open"))return;if(e.key==="ArrowRight")openItem(cur+1);else if(e.key==="ArrowLeft")openItem(cur-1);else if(e.key==="Escape")$("back").click()});
 $("print").onclick=()=>printItems([shown[cur]]);
 </script>
 </body>

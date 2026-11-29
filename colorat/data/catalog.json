@@ -1530,6 +1530,146 @@
   "say": "Lumânare de Crăciun"
  },
  {
+  "id": "urs-polar",
+  "title": "Urs polar",
+  "category": "iarna",
+  "tags": "urs alb gheață polul nord animal iarnă",
+  "file": "pages/urs-polar.svg",
+  "color": "pages/urs-polar.c.svg",
+  "learn": true,
+  "say": "Urs polar"
+ },
+ {
+  "id": "foca",
+  "title": "Focă",
+  "category": "iarna",
+  "tags": "focă gheață mare minge animal iarnă",
+  "file": "pages/foca.svg",
+  "color": "pages/foca.c.svg",
+  "learn": true,
+  "say": "Focă"
+ },
+ {
+  "id": "iepure-zapada",
+  "title": "Iepure de zăpadă",
+  "category": "iarna",
+  "tags": "iepure iarnă fular zăpadă animal",
+  "file": "pages/iepure-zapada.svg",
+  "color": "pages/iepure-zapada.c.svg",
+  "learn": true,
+  "say": "Iepure de zăpadă"
+ },
+ {
+  "id": "patine",
+  "title": "Patine",
+  "category": "iarna",
+  "tags": "patinaj gheață sport iarnă",
+  "file": "pages/patine.svg",
+  "color": "pages/patine.c.svg",
+  "learn": true,
+  "say": "Patine"
+ },
+ {
+  "id": "manusi",
+  "title": "Mănuși",
+  "category": "iarna",
+  "tags": "mănușă mănuși iarnă frig zăpadă",
+  "file": "pages/manusi.svg",
+  "color": "pages/manusi.c.svg",
+  "learn": true,
+  "say": "Mănuși"
+ },
+ {
+  "id": "caciula-iarna",
+  "title": "Căciulă",
+  "category": "iarna",
+  "tags": "căciulă pompon iarnă frig",
+  "file": "pages/caciula-iarna.svg",
+  "color": "pages/caciula-iarna.c.svg",
+  "learn": true,
+  "say": "Căciulă"
+ },
+ {
+  "id": "cana-ciocolata",
+  "title": "Cană cu ciocolată caldă",
+  "category": "iarna",
+  "tags": "ciocolată caldă cacao cană marshmallow iarnă",
+  "file": "pages/cana-ciocolata.svg",
+  "color": "pages/cana-ciocolata.c.svg",
+  "learn": true,
+  "say": "Cană cu ciocolată caldă"
+ },
+ {
+  "id": "casa-iarna",
+  "title": "Căsuță de iarnă",
+  "category": "iarna",
+  "tags": "casă zăpadă horn fum iarnă",
+  "file": "pages/casa-iarna.svg",
+  "color": "pages/casa-iarna.c.svg",
+  "learn": true,
+  "say": "Căsuță de iarnă"
+ },
+ {
+  "id": "artificii",
+  "title": "Artificii",
+  "category": "iarna",
+  "tags": "revelion anul nou foc de artificii noapte sărbători",
+  "file": "pages/artificii.svg",
+  "color": "pages/artificii.c.svg",
+  "learn": true,
+  "say": "Artificii"
+ },
+ {
+  "id": "pom-zapada",
+  "title": "Brad cu zăpadă",
+  "category": "iarna",
+  "tags": "brad zăpadă iarnă pădure",
+  "file": "pages/pom-zapada.svg",
+  "color": "pages/pom-zapada.c.svg",
+  "learn": true,
+  "say": "Brad cu zăpadă"
+ },
+ {
+  "id": "ghete",
+  "title": "Ghete de iarnă",
+  "category": "iarna",
+  "tags": "ghete încălțăminte zăpadă iarnă blană",
+  "file": "pages/ghete.svg",
+  "color": "pages/ghete.c.svg",
+  "learn": true,
+  "say": "Ghete de iarnă"
+ },
+ {
+  "id": "sorcova",
+  "title": "Sorcovă",
+  "category": "iarna",
+  "tags": "sorcovă anul nou flori urări tradiție",
+  "file": "pages/sorcova.svg",
+  "color": "pages/sorcova.c.svg",
+  "learn": true,
+  "say": "Sorcovă"
+ },
+ {
+  "id": "steaua-colind",
+  "title": "Steaua colindătorilor",
+  "category": "iarna",
+  "tags": "steaua colind colindat tradiție crăciun",
+  "file": "pages/steaua-colind.svg",
+  "color": "pages/steaua-colind.c.svg",
+  "learn": true,
+  "say": "Steaua colindătorilor"
+ },
+ {
+  "id": "pinguin-fular",
+  "title": "Pinguin cu fular",
+  "category": "iarna",
+  "tags": "pinguin fular gheață iarnă",
+  "file": "pages/pinguin-fular.svg",
+  "color": "pages/pinguin-fular.c.svg",
+  "learn": true,
+  "say": "Pinguin cu fular"
+ },
+ {
   "id": "cerc",
   "title": "Cerc",
   "category": "forme",

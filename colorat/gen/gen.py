@@ -729,10 +729,11 @@ exec(open(os.path.join(HERE, "extra.py"), encoding="utf-8").read())
 exec(open(os.path.join(HERE, "edu.py"), encoding="utf-8").read())
 exec(open(os.path.join(HERE, "more.py"), encoding="utf-8").read())
 exec(open(os.path.join(HERE, "craciun.py"), encoding="utf-8").read())
+exec(open(os.path.join(HERE, "iarna.py"), encoding="utf-8").read())
 
-order = {"litere": 0, "cifre": 1, "animale": 2, "povesti": 3, "fructe": 4, "vehicule": 5, "natura": 6, "craciun": 6.5, "forme": 7, "diverse": 8, "roboti": 9, "dinozauri": 10, "mandale": 11, "scris": 12, "matematica": 13, "logica": 14}
+order = {"litere": 0, "cifre": 1, "animale": 2, "povesti": 3, "fructe": 4, "vehicule": 5, "natura": 6, "craciun": 6.5, "iarna": 6.6, "forme": 7, "diverse": 8, "roboti": 9, "dinozauri": 10, "mandale": 11, "scris": 12, "matematica": 13, "logica": 14}
 catalog.sort(key=lambda c: order[c["category"]])
-LEARN = {"litere", "cifre", "animale", "povesti", "fructe", "vehicule", "natura", "craciun", "forme", "roboti", "dinozauri"}
+LEARN = {"litere", "cifre", "animale", "povesti", "fructe", "vehicule", "natura", "craciun", "iarna", "forme", "roboti", "dinozauri"}
 for c in catalog:
     c["learn"] = c["category"] in LEARN
     if c["category"] == "litere":
