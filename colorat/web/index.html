@@ -46,6 +46,11 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 .sheet small{font:11pt "Trebuchet MS",sans-serif;color:#777;align-self:flex-start}
 .sheet .cut{width:100%;border-top:2px dashed #bbb}
 .sheet svg{display:block}
+.sheet.cut{display:block;position:relative;height:276mm}
+.sheet.cut .cuthead{position:absolute;top:0;left:0;font:11pt "Trebuchet MS",sans-serif;color:#777}
+.sheet.cut .pc{position:absolute}
+.sheet.cut .pc b{display:block;font:bold 9pt "Trebuchet MS",sans-serif;color:#555}
+.sheet.cut .pc svg{display:block;outline:1.5px dashed #aaa}
 @media print{
  @page{size:A4;margin:10mm}
  html,body{background:#fff}
@@ -73,6 +78,7 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
   <option value="duo">2 pe pagină: model colorat sus + contur jos</option>
   <option value="one">Doar contur, 1 pe pagină</option>
   <option value="two">Doar contur, 2 pe pagină</option>
+  <option value="cut">✂ Pentru decupat: fiecare parte separată (desene)</option>
  </select>
  <button id="printsel" class="main" disabled>🖨 Printează selecția</button>
  <button id="printall" class="main">🖨 Printează tot ce se vede</button>
@@ -189,9 +195,10 @@ async function printItems(items){
  const out=[];let pend=null;
  const flush=()=>{if(pend){out.push(`<div class="sheet one">${pend}</div>`);pend=null}};
  for(const x of items){
+  if(mode==="cut"&&FIG.includes(x.category)){flush();out.push(...cutSheets(x.title,await get(x.file)));continue}
   const portrait=["scris","matematica","logica"].includes(x.category);
   const o=await get(x.file);
-  if(portrait||mode==="one"){flush();out.push(`<div class="sheet one">${o}</div>`)}
+  if(portrait||mode==="one"||mode==="cut"){flush();out.push(`<div class="sheet one">${o}</div>`)}
   else if(mode==="duo"){
    flush();
    if(x.color){const c=await get(x.color);
@@ -207,6 +214,46 @@ async function printItems(items){
  const done=()=>{document.body.classList.remove("printing");pa.innerHTML="";window.removeEventListener("afterprint",done)};
  window.addEventListener("afterprint",done);
  setTimeout(()=>window.print(),150);
+}
+/* ---------- pentru decupat: fiecare parte a desenului pe foaie separat ---------- */
+const FIG=["animale","povesti","fructe","vehicule","natura","forme","roboti","dinozauri"];
+const CUT_S=0.2,CUT_M=14; // mm pe unitate SVG (800 unități = 160 mm), margine în unități
+function cutSheets(title,markup){
+ const host=document.createElement("div");
+ host.style.cssText="position:absolute;left:-10000px;top:0;visibility:hidden";
+ host.innerHTML=markup;document.body.appendChild(host);
+ const svg=host.querySelector("svg");
+ svg.setAttribute("width","800");
+ const css=svg.querySelector("style")?svg.querySelector("style").outerHTML:"";
+ const kids=[...svg.children];
+ const sr=svg.getBoundingClientRect(),k=800/sr.width;
+ const box=el=>{const r=el.getBoundingClientRect();return{x:(r.left-sr.left)*k,y:(r.top-sr.top)*k,w:r.width*k,h:r.height*k}};
+ // piesele = forme pline (class="f"); detaliile (linii, ochi, gură) merg la ultima piesă care le conține
+ const pieces=kids.filter(e=>e.getAttribute("class")==="f").map(e=>({el:e,b:box(e),items:[]}));
+ for(const e of kids){
+  const c=e.getAttribute("class")||"";
+  if(c==="f"||c==="f g"||c==="b"||e.tagName==="rect"||e.tagName==="style")continue;
+  const b=box(e),cx=b.x+b.w/2,cy=b.y+b.h/2;
+  let hit=null;
+  for(const p of pieces)if(cx>=p.b.x&&cx<=p.b.x+p.b.w&&cy>=p.b.y&&cy<=p.b.y+p.b.h)hit=p;
+  if(hit)hit.items.push(e);
+ }
+ host.remove();
+ const S=CUT_S,M=CUT_M;
+ const cells=pieces.map((p,i)=>{
+  const b=p.b,vw=b.w+2*M,vh=b.h+2*M;
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x-M} ${b.y-M} ${vw} ${vh}" width="${vw*S}mm" height="${vh*S}mm">${css}${p.el.outerHTML}${p.items.map(e=>e.outerHTML).join("")}</svg>`;
+  return{n:i+1,w:vw*S,h:vh*S+5,svg:s};
+ });
+ const PW=190,PH=277,TOP=12,GAP=4;
+ const pages=[];let pg=[],x=0,y=TOP,rowH=0;
+ for(const c of cells){
+  if(x>0&&x+c.w>PW){x=0;y+=rowH+GAP;rowH=0}
+  if(y>TOP&&y+c.h>PH){pages.push(pg);pg=[];x=0;y=TOP;rowH=0}
+  pg.push({...c,x,y});x+=c.w+GAP;rowH=Math.max(rowH,c.h);
+ }
+ if(pg.length)pages.push(pg);
+ return pages.map((p,pi)=>`<div class="sheet cut"><div class="cuthead">✂ ${title} — decupează piesele, apoi lipește-le${pages.length>1?" ("+(pi+1)+"/"+pages.length+")":""}</div>${p.map(c=>`<div class="pc" style="left:${c.x}mm;top:${c.y}mm"><b>${c.n}</b>${c.svg}</div>`).join("")}</div>`);
 }
 $("printsel").onclick=()=>printItems(all.filter(x=>sel.has(x.id)));
 $("printall").onclick=()=>{
