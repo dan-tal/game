@@ -78,7 +78,8 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
   <option value="duo">2 pe pagină: model colorat sus + contur jos</option>
   <option value="one">Doar contur, 1 pe pagină</option>
   <option value="two">Doar contur, 2 pe pagină</option>
-  <option value="cut">✂ Pentru decupat: fiecare parte separată (desene)</option>
+  <option value="cut">✂ Decupat: piese de colorat + model colorat (desene)</option>
+  <option value="cutc">✂ Decupat: piese deja colorate + model (desene)</option>
  </select>
  <button id="printsel" class="main" disabled>🖨 Printează selecția</button>
  <button id="printall" class="main">🖨 Printează tot ce se vede</button>
@@ -195,10 +196,10 @@ async function printItems(items){
  const out=[];let pend=null;
  const flush=()=>{if(pend){out.push(`<div class="sheet one">${pend}</div>`);pend=null}};
  for(const x of items){
-  if(mode==="cut"&&FIG.includes(x.category)){flush();out.push(...cutSheets(x.title,await get(x.file)));continue}
+  if((mode==="cut"||mode==="cutc")&&FIG.includes(x.category)){flush();out.push(...cutSheets(x.title,await get(x.file),x.color?await get(x.color):null,mode==="cutc"));continue}
   const portrait=["scris","matematica","logica"].includes(x.category);
   const o=await get(x.file);
-  if(portrait||mode==="one"||mode==="cut"){flush();out.push(`<div class="sheet one">${o}</div>`)}
+  if(portrait||mode==="one"||mode==="cut"||mode==="cutc"){flush();out.push(`<div class="sheet one">${o}</div>`)}
   else if(mode==="duo"){
    flush();
    if(x.color){const c=await get(x.color);
@@ -218,7 +219,7 @@ async function printItems(items){
 /* ---------- pentru decupat: fiecare parte a desenului pe foaie separat ---------- */
 const FIG=["animale","povesti","fructe","vehicule","natura","forme","roboti","dinozauri"];
 const CUT_S=0.2,CUT_M=14; // mm pe unitate SVG (800 unități = 160 mm), margine în unități
-function cutSheets(title,markup){
+function cutSheets(title,markup,cmarkup,colored){
  const host=document.createElement("div");
  host.style.cssText="position:absolute;left:-10000px;top:0;visibility:hidden";
  host.innerHTML=markup;document.body.appendChild(host);
@@ -238,12 +239,16 @@ function cutSheets(title,markup){
   for(const p of pieces)if(cx>=p.b.x&&cx<=p.b.x+p.b.w&&cy>=p.b.y&&cy<=p.b.y+p.b.h)hit=p;
   if(hit)hit.items.push(e);
  }
+ let ckids=null,ccss=css;
+ if(cmarkup){const h2=document.createElement("div");h2.innerHTML=cmarkup;const s2=h2.querySelector("svg");ckids=[...s2.children]}
  host.remove();
  const S=CUT_S,M=CUT_M;
- const cells=pieces.map((p,i)=>{
+ const cells=[];
+ if(cmarkup)cells.push({n:"Model",w:80,h:85,svg:cmarkup.replace("<svg ",'<svg width="80mm" height="80mm" style="outline:none" ')});
+ pieces.forEach((p,i)=>{
   const b=p.b,vw=b.w+2*M,vh=b.h+2*M;
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x-M} ${b.y-M} ${vw} ${vh}" width="${vw*S}mm" height="${vh*S}mm">${css}${p.el.outerHTML}${p.items.map(e=>e.outerHTML).join("")}</svg>`;
-  return{n:i+1,w:vw*S,h:vh*S+5,svg:s};
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x-M} ${b.y-M} ${vw} ${vh}" width="${vw*S}mm" height="${vh*S}mm">${css}${(colored&&ckids?[kids.indexOf(p.el),...p.items.map(e=>kids.indexOf(e))].map(i=>ckids[i]||kids[i]):[p.el,...p.items]).map(e=>e.outerHTML).join("")}</svg>`;
+  cells.push({n:i+1,w:vw*S,h:vh*S+5,svg:s});
  });
  const PW=190,PH=277,TOP=12,GAP=4;
  const pages=[];let pg=[],x=0,y=TOP,rowH=0;

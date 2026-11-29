@@ -727,6 +727,7 @@ for n in range(11):
 
 exec(open(os.path.join(HERE, "extra.py"), encoding="utf-8").read())
 exec(open(os.path.join(HERE, "edu.py"), encoding="utf-8").read())
+exec(open(os.path.join(HERE, "more.py"), encoding="utf-8").read())
 
 order = {"litere": 0, "cifre": 1, "animale": 2, "povesti": 3, "fructe": 4, "vehicule": 5, "natura": 6, "forme": 7, "diverse": 8, "roboti": 9, "dinozauri": 10, "mandale": 11, "scris": 12, "matematica": 13, "logica": 14}
 catalog.sort(key=lambda c: order[c["category"]])

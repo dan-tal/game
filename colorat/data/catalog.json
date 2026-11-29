@@ -590,6 +590,146 @@
   "say": "Pinguin"
  },
  {
+  "id": "vaca",
+  "title": "Vacă",
+  "category": "animale",
+  "tags": "lapte fermă muu animal domestic pășune",
+  "file": "pages/vaca.svg",
+  "color": "pages/vaca.c.svg",
+  "learn": true,
+  "say": "Vacă"
+ },
+ {
+  "id": "oaie",
+  "title": "Oaie",
+  "category": "animale",
+  "tags": "lână fermă beee animal domestic miel",
+  "file": "pages/oaie.svg",
+  "color": "pages/oaie.c.svg",
+  "learn": true,
+  "say": "Oaie"
+ },
+ {
+  "id": "cal",
+  "title": "Cal",
+  "category": "animale",
+  "tags": "fermă călărit copite coamă animal",
+  "file": "pages/cal.svg",
+  "color": "pages/cal.c.svg",
+  "learn": true,
+  "say": "Cal"
+ },
+ {
+  "id": "zebra",
+  "title": "Zebră",
+  "category": "animale",
+  "tags": "dungi safari africa animal sălbatic",
+  "file": "pages/zebra.svg",
+  "color": "pages/zebra.c.svg",
+  "learn": true,
+  "say": "Zebră"
+ },
+ {
+  "id": "gaina",
+  "title": "Găină",
+  "category": "animale",
+  "tags": "ouă fermă cot cot pasăre curte",
+  "file": "pages/gaina.svg",
+  "color": "pages/gaina.c.svg",
+  "learn": true,
+  "say": "Găină"
+ },
+ {
+  "id": "girafa",
+  "title": "Girafă",
+  "category": "animale",
+  "tags": "gât lung safari africa animal sălbatic pete",
+  "file": "pages/girafa.svg",
+  "color": "pages/girafa.c.svg",
+  "learn": true,
+  "say": "Girafă"
+ },
+ {
+  "id": "maimuta",
+  "title": "Maimuță",
+  "category": "animale",
+  "tags": "banană junglă copac animal sălbatic",
+  "file": "pages/maimuta.svg",
+  "color": "pages/maimuta.c.svg",
+  "learn": true,
+  "say": "Maimuță"
+ },
+ {
+  "id": "crocodil",
+  "title": "Crocodil",
+  "category": "animale",
+  "tags": "reptilă râu dinți apă animal sălbatic",
+  "file": "pages/crocodil.svg",
+  "color": "pages/crocodil.c.svg",
+  "learn": true,
+  "say": "Crocodil"
+ },
+ {
+  "id": "delfin",
+  "title": "Delfin",
+  "category": "animale",
+  "tags": "mare apă salt minge animal acvatic",
+  "file": "pages/delfin.svg",
+  "color": "pages/delfin.c.svg",
+  "learn": true,
+  "say": "Delfin"
+ },
+ {
+  "id": "rac",
+  "title": "Rac",
+  "category": "animale",
+  "tags": "mare plajă clești apă animal acvatic",
+  "file": "pages/rac.svg",
+  "color": "pages/rac.c.svg",
+  "learn": true,
+  "say": "Rac"
+ },
+ {
+  "id": "caracatita",
+  "title": "Caracatiță",
+  "category": "animale",
+  "tags": "mare tentacule apă animal acvatic",
+  "file": "pages/caracatita.svg",
+  "color": "pages/caracatita.c.svg",
+  "learn": true,
+  "say": "Caracatiță"
+ },
+ {
+  "id": "vulpe",
+  "title": "Vulpe",
+  "category": "animale",
+  "tags": "pădure codă animal sălbatic șiret",
+  "file": "pages/vulpe.svg",
+  "color": "pages/vulpe.c.svg",
+  "learn": true,
+  "say": "Vulpe"
+ },
+ {
+  "id": "broasca",
+  "title": "Broscuță",
+  "category": "animale",
+  "tags": "lac apă salt amfibian nuferi",
+  "file": "pages/broasca.svg",
+  "color": "pages/broasca.c.svg",
+  "learn": true,
+  "say": "Broscuță"
+ },
+ {
+  "id": "soricel",
+  "title": "Șoricel",
+  "category": "animale",
+  "tags": "șoarece brânză codiță rozător",
+  "file": "pages/soricel.svg",
+  "color": "pages/soricel.c.svg",
+  "learn": true,
+  "say": "Șoricel"
+ },
+ {
   "id": "castel",
   "title": "Castel",
   "category": "povesti",
@@ -790,6 +930,86 @@
   "say": "Morcov"
  },
  {
+  "id": "ananas",
+  "title": "Ananas",
+  "category": "fructe",
+  "tags": "fruct tropical exotic coroană",
+  "file": "pages/ananas.svg",
+  "color": "pages/ananas.c.svg",
+  "learn": true,
+  "say": "Ananas"
+ },
+ {
+  "id": "struguri",
+  "title": "Struguri",
+  "category": "fructe",
+  "tags": "fruct ciorchine vie vin poamă",
+  "file": "pages/struguri.svg",
+  "color": "pages/struguri.c.svg",
+  "learn": true,
+  "say": "Struguri"
+ },
+ {
+  "id": "lamaie",
+  "title": "Lămâie",
+  "category": "fructe",
+  "tags": "fruct citrice acru suc",
+  "file": "pages/lamaie.svg",
+  "color": "pages/lamaie.c.svg",
+  "learn": true,
+  "say": "Lămâie"
+ },
+ {
+  "id": "ardei",
+  "title": "Ardei",
+  "category": "fructe",
+  "tags": "legumă ardei iute roșu grădină",
+  "file": "pages/ardei.svg",
+  "color": "pages/ardei.c.svg",
+  "learn": true,
+  "say": "Ardei"
+ },
+ {
+  "id": "rosie",
+  "title": "Roșie",
+  "category": "fructe",
+  "tags": "legumă tomate salată grădină",
+  "file": "pages/rosie.svg",
+  "color": "pages/rosie.c.svg",
+  "learn": true,
+  "say": "Roșie"
+ },
+ {
+  "id": "dovleac",
+  "title": "Dovleac",
+  "category": "fructe",
+  "tags": "legumă toamnă halloween portocaliu",
+  "file": "pages/dovleac.svg",
+  "color": "pages/dovleac.c.svg",
+  "learn": true,
+  "say": "Dovleac"
+ },
+ {
+  "id": "porumb",
+  "title": "Porumb",
+  "category": "fructe",
+  "tags": "legumă știulete boabe câmp",
+  "file": "pages/porumb.svg",
+  "color": "pages/porumb.c.svg",
+  "learn": true,
+  "say": "Porumb"
+ },
+ {
+  "id": "kiwi",
+  "title": "Kiwi",
+  "category": "fructe",
+  "tags": "fruct verde semințe exotic",
+  "file": "pages/kiwi.svg",
+  "color": "pages/kiwi.c.svg",
+  "learn": true,
+  "say": "Kiwi"
+ },
+ {
   "id": "masina",
   "title": "Mașină",
   "category": "vehicule",
@@ -848,6 +1068,126 @@
   "color": "pages/racheta.c.svg",
   "learn": true,
   "say": "Rachetă"
+ },
+ {
+  "id": "tractor",
+  "title": "Tractor",
+  "category": "vehicule",
+  "tags": "ferma câmp agricultură roți mari fermier",
+  "file": "pages/tractor.svg",
+  "color": "pages/tractor.c.svg",
+  "learn": true,
+  "say": "Tractor"
+ },
+ {
+  "id": "camion",
+  "title": "Camion",
+  "category": "vehicule",
+  "tags": "transport marfă remorcă șofer șosea",
+  "file": "pages/camion.svg",
+  "color": "pages/camion.c.svg",
+  "learn": true,
+  "say": "Camion"
+ },
+ {
+  "id": "ambulanta",
+  "title": "Ambulanță",
+  "category": "vehicule",
+  "tags": "doctor spital urgență salvare cruce sirenă",
+  "file": "pages/ambulanta.svg",
+  "color": "pages/ambulanta.c.svg",
+  "learn": true,
+  "say": "Ambulanță"
+ },
+ {
+  "id": "pompieri",
+  "title": "Mașină de pompieri",
+  "category": "vehicule",
+  "tags": "pompier foc scară sirenă salvare",
+  "file": "pages/pompieri.svg",
+  "color": "pages/pompieri.c.svg",
+  "learn": true,
+  "say": "Mașină de pompieri"
+ },
+ {
+  "id": "elicopter",
+  "title": "Elicopter",
+  "category": "vehicule",
+  "tags": "zbor elice cer pilot",
+  "file": "pages/elicopter.svg",
+  "color": "pages/elicopter.c.svg",
+  "learn": true,
+  "say": "Elicopter"
+ },
+ {
+  "id": "bicicleta",
+  "title": "Bicicletă",
+  "category": "vehicule",
+  "tags": "pedale roți ghidon plimbare sport",
+  "file": "pages/bicicleta.svg",
+  "color": "pages/bicicleta.c.svg",
+  "learn": true,
+  "say": "Bicicletă"
+ },
+ {
+  "id": "submarin",
+  "title": "Submarin",
+  "category": "vehicule",
+  "tags": "mare apă adânc periscop bule",
+  "file": "pages/submarin.svg",
+  "color": "pages/submarin.c.svg",
+  "learn": true,
+  "say": "Submarin"
+ },
+ {
+  "id": "balon-aer",
+  "title": "Balon cu aer cald",
+  "category": "vehicule",
+  "tags": "zbor cer nori coș călătorie",
+  "file": "pages/balon-aer.svg",
+  "color": "pages/balon-aer.c.svg",
+  "learn": true,
+  "say": "Balon cu aer cald"
+ },
+ {
+  "id": "tramvai",
+  "title": "Tramvai",
+  "category": "vehicule",
+  "tags": "oraș șine transport în comun",
+  "file": "pages/tramvai.svg",
+  "color": "pages/tramvai.c.svg",
+  "learn": true,
+  "say": "Tramvai"
+ },
+ {
+  "id": "excavator",
+  "title": "Excavator",
+  "category": "vehicule",
+  "tags": "construcții șantier groapă cupă utilaj",
+  "file": "pages/excavator.svg",
+  "color": "pages/excavator.c.svg",
+  "learn": true,
+  "say": "Excavator"
+ },
+ {
+  "id": "politie",
+  "title": "Mașină de poliție",
+  "category": "vehicule",
+  "tags": "polițist sirenă patrulă siguranță",
+  "file": "pages/politie.svg",
+  "color": "pages/politie.c.svg",
+  "learn": true,
+  "say": "Mașină de poliție"
+ },
+ {
+  "id": "motocicleta",
+  "title": "Motocicletă",
+  "category": "vehicule",
+  "tags": "motor roți viteză ghidon",
+  "file": "pages/motocicleta.svg",
+  "color": "pages/motocicleta.c.svg",
+  "learn": true,
+  "say": "Motocicletă"
  },
  {
   "id": "soare",
@@ -928,6 +1268,126 @@
   "color": "pages/luna.c.svg",
   "learn": true,
   "say": "Lună"
+ },
+ {
+  "id": "ciuperca",
+  "title": "Ciupercă",
+  "category": "natura",
+  "tags": "pădure toamnă buline roșie ciuperci",
+  "file": "pages/ciuperca.svg",
+  "color": "pages/ciuperca.c.svg",
+  "learn": true,
+  "say": "Ciupercă"
+ },
+ {
+  "id": "brad",
+  "title": "Brad",
+  "category": "natura",
+  "tags": "crăciun pom iarnă globuri stea pădure",
+  "file": "pages/brad.svg",
+  "color": "pages/brad.c.svg",
+  "learn": true,
+  "say": "Brad"
+ },
+ {
+  "id": "cactus",
+  "title": "Cactus",
+  "category": "natura",
+  "tags": "deșert spini plantă floare",
+  "file": "pages/cactus.svg",
+  "color": "pages/cactus.c.svg",
+  "learn": true,
+  "say": "Cactus"
+ },
+ {
+  "id": "palmier",
+  "title": "Palmier",
+  "category": "natura",
+  "tags": "plajă insulă nuci de cocos vară vacanță",
+  "file": "pages/palmier.svg",
+  "color": "pages/palmier.c.svg",
+  "learn": true,
+  "say": "Palmier"
+ },
+ {
+  "id": "om-de-zapada",
+  "title": "Om de zăpadă",
+  "category": "natura",
+  "tags": "iarnă zăpadă fular nasul morcov",
+  "file": "pages/om-de-zapada.svg",
+  "color": "pages/om-de-zapada.c.svg",
+  "learn": true,
+  "say": "Om de zăpadă"
+ },
+ {
+  "id": "cort",
+  "title": "Cort",
+  "category": "natura",
+  "tags": "camping drumeție foc excursie",
+  "file": "pages/cort.svg",
+  "color": "pages/cort.c.svg",
+  "learn": true,
+  "say": "Cort"
+ },
+ {
+  "id": "vulcan",
+  "title": "Vulcan",
+  "category": "natura",
+  "tags": "lavă erupție munte fum",
+  "file": "pages/vulcan.svg",
+  "color": "pages/vulcan.c.svg",
+  "learn": true,
+  "say": "Vulcan"
+ },
+ {
+  "id": "moara",
+  "title": "Moară de vânt",
+  "category": "natura",
+  "tags": "vânt aripi făină câmp",
+  "file": "pages/moara.svg",
+  "color": "pages/moara.c.svg",
+  "learn": true,
+  "say": "Moară de vânt"
+ },
+ {
+  "id": "far",
+  "title": "Far",
+  "category": "natura",
+  "tags": "mare lumină navă țărm stânci",
+  "file": "pages/far.svg",
+  "color": "pages/far.c.svg",
+  "learn": true,
+  "say": "Far"
+ },
+ {
+  "id": "floarea-soarelui",
+  "title": "Floarea-soarelui",
+  "category": "natura",
+  "tags": "floare galbenă semințe vară câmp",
+  "file": "pages/floarea-soarelui.svg",
+  "color": "pages/floarea-soarelui.c.svg",
+  "learn": true,
+  "say": "Floarea-soarelui"
+ },
+ {
+  "id": "fulg-de-nea",
+  "title": "Fulg de nea",
+  "category": "natura",
+  "tags": "iarnă zăpadă gheață rece",
+  "file": "pages/fulg-de-nea.svg",
+  "color": "pages/fulg-de-nea.c.svg",
+  "learn": true,
+  "say": "Fulg de nea"
+ },
+ {
+  "id": "iglu",
+  "title": "Iglu",
+  "category": "natura",
+  "tags": "iarnă gheață zăpadă eschimos polul nord",
+  "file": "pages/iglu.svg",
+  "color": "pages/iglu.c.svg",
+  "learn": true,
+  "say": "Iglu"
  },
  {
   "id": "cerc",
@@ -1018,6 +1478,46 @@
   "color": "pages/pentagon.c.svg",
   "learn": true,
   "say": "Pentagon"
+ },
+ {
+  "id": "hexagon",
+  "title": "Hexagon",
+  "category": "forme",
+  "tags": "formă geometrică șase laturi",
+  "file": "pages/hexagon.svg",
+  "color": "pages/hexagon.c.svg",
+  "learn": true,
+  "say": "Hexagon"
+ },
+ {
+  "id": "octogon",
+  "title": "Octogon",
+  "category": "forme",
+  "tags": "formă geometrică opt laturi stop",
+  "file": "pages/octogon.svg",
+  "color": "pages/octogon.c.svg",
+  "learn": true,
+  "say": "Octogon"
+ },
+ {
+  "id": "cruce",
+  "title": "Cruce",
+  "category": "forme",
+  "tags": "formă geometrică plus",
+  "file": "pages/cruce.svg",
+  "color": "pages/cruce.c.svg",
+  "learn": true,
+  "say": "Cruce"
+ },
+ {
+  "id": "semicerc",
+  "title": "Semicerc",
+  "category": "forme",
+  "tags": "formă geometrică jumătate de cerc",
+  "file": "pages/semicerc.svg",
+  "color": "pages/semicerc.c.svg",
+  "learn": true,
+  "say": "Semicerc"
  },
  {
   "id": "robot",
