@@ -5,7 +5,7 @@
 // salvata. Duelul Online (WebSocket, /ws) nu trece pe aici — cere internet.
 //
 // Lista fisierelor de salvat NU se tine de mana: la instalare citim
-// index.html, admin.html si tv.html si salvam tot ce referentiaza (scripturi, stiluri,
+// index.html si admin.html si salvam tot ce referentiaza (scripturi, stiluri,
 // iconite), deci un joc nou adaugat in index.html e salvat automat. In productie
 // (vezi tools/build.js) scripturile sunt impachetate in fisiere cu hash in nume
 // (index.<hash>.js): ele nu se schimba niciodata sub acelasi nume, deci se iau
@@ -41,8 +41,8 @@ function assetsOf(html) {
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
     var cache = await caches.open(CACHE);
-    var core = ['./', 'index.html', 'admin.html', 'tv.html', 'site.webmanifest'];
-    for (var page of ['index.html', 'admin.html', 'tv.html']) {
+    var core = ['./', 'index.html', 'admin.html', 'site.webmanifest'];
+    for (var page of ['index.html', 'admin.html']) {
       var res = await fetch(scoped(page), { cache: 'reload' });
       if (!res.ok) throw new Error('nu pot citi ' + page);
       core = core.concat(assetsOf(await res.text()));
@@ -94,7 +94,7 @@ self.addEventListener('fetch', function (event) {
       var cached = await cache.match(req, lookup);
       if (cached) return cached;
       if (req.mode === 'navigate') {
-        var page = url.pathname === '/admin' ? 'admin.html' : url.pathname === '/tv' ? 'tv.html' : 'index.html';
+        var page = url.pathname === '/admin' ? 'admin.html' : 'index.html';
         var fallback = await cache.match(scoped(page));
         if (fallback) return fallback;
       }

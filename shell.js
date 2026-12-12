@@ -91,6 +91,7 @@
 
   // ---------- Reset steluțe din meniu (cu intrebare, ca sa nu se stearga din greseala) ----------
   document.getElementById('resetStarsBtn').addEventListener('click', function () {
+    toggleSettings(false);
     if (!window.confirm('Ștergi toate steluțele? Jocurile deblocate se vor bloca din nou.')) return;
     Credits.reset();
     buildMenu();

@@ -103,7 +103,7 @@ files.forEach(function (f) {
 // ---- pachetul de productie: build-ul (fara minificare, rapid) si toate referintele din dist/ exista
 try {
   cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/build.js'), '--no-min'], { stdio: 'pipe' });
-  ['index.html', 'admin.html', 'tv.html'].forEach(function (page) {
+  ['index.html', 'admin.html'].forEach(function (page) {
     var html = fs.readFileSync(path.join(ROOT, 'dist', page), 'utf8');
     html.replace(/(?:src|href)="([^":#?]+\.(?:js|css|svg|png|webp|webmanifest))"/g, function (_, f) {
       if (!fs.existsSync(path.join(ROOT, 'dist', f))) bad('dist/' + page + ' trimite la ' + f + ', care lipseste din dist/');

@@ -135,7 +135,7 @@ function findChrome() {
     });
   }
 
-  // ---------- paginile secundare: panoul de parinti si pagina pentru televizor ----------
+  // ---------- paginile secundare: panoul de parinti ----------
   if (!only.length || only.indexOf('pages') !== -1) {
     await check('pagina /admin.html (panou parinti)', async function (page) {
       await page.goto(base + '/admin.html');
@@ -144,12 +144,6 @@ function findChrome() {
         return ['cardChild', 'cardProgress', 'cardTime', 'cardLevel', 'cardGames'].map(function (id) { return document.getElementById(id).children.length; });
       });
       if (cards.some(function (n) { return n === 0; })) throw new Error('un card din panou e gol: ' + cards.join(','));
-    });
-    await check('pagina /tv.html (2 copii, tastatura)', async function (page) {
-      await page.goto(base + '/tv.html');
-      await page.waitForSelector('#stage .choice');
-      await page.keyboard.press('1');                       // pornește Cursa: numaratoare, apoi alergare
-      await page.waitForSelector('#stage .big, #stage .win', { timeout: 5000 });
     });
   }
 

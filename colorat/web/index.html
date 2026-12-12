@@ -2,7 +2,8 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../nozoom.js"></script>
 <title>Planșe de colorat</title>
 <style>
 :root{--bg:#fff8ec;--ink:#2b2b3a;--card:#fff;--accent:#ff7a59;--line:#f1dfc2;--ok:#3a9d5d}
@@ -24,6 +25,8 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 @media(min-width:900px){#count{flex:0 0 auto}#tools select{flex:0 1 auto}}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;padding:14px 16px 40px;max-width:1300px;margin:auto}
 .card{position:relative;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;text-align:center;transition:transform .1s}
+.card.pz{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);background:#ffe3d6}
+.card.pz i{font-style:normal;font-size:64px}
 .card:hover{transform:scale(1.03);border-color:var(--accent)}
 .card.sel{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok) inset}
 .card img{width:100%;display:block;border-radius:10px;background:#fff}
@@ -32,6 +35,9 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 .card.sel .ck{background:var(--ok);border-color:var(--ok)}
 .fv{position:absolute;top:6px;right:8px;font-size:22px;line-height:1;cursor:pointer;filter:drop-shadow(0 0 2px #fff)}
 .card.sel .ck::after{content:"✓"}
+button{color:var(--ink)}
+#q{-webkit-appearance:none;appearance:none}
+#q::-webkit-search-cancel-button{display:none}
 #empty{text-align:center;font-size:22px;padding:40px;display:none}
 #viewer{position:fixed;inset:0 0 var(--nav-h,0px) 0;background:#fff8ecf2;display:none;flex-direction:column;z-index:10}
 #viewer.open{display:flex}
@@ -54,6 +60,63 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 .sheet.cut .pc{position:absolute}
 .sheet.cut .pc b{display:block;font:bold 9pt "Trebuchet MS",sans-serif;color:#555}
 .sheet.cut .pc svg{display:block;outline:1.5px dashed #aaa}
+#parent,#more,#picks,#qclear{display:none}
+#extra{display:contents}
+#qwrap{display:flex;gap:6px;justify-content:center;align-items:center}
+.chip i{font-style:normal}
+/* ---------- telefon: butoane mari; print/descarcare separate, pentru parinti ---------- */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+ h1{flex:1;margin:0;font-size:24px;text-align:left}
+ #parent{display:block;font:inherit;font-size:14px;min-height:44px;padding:4px 12px;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink)}
+ body.printmode #parent{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:bold}
+ #qwrap{display:none}
+ body.search #qwrap{display:flex;flex:1}
+ body.search h1,body.search #parent,body.search #cats{display:none}
+ #q{flex:1;min-width:0;font-size:22px}
+ body.search #qclear:not([hidden]){display:block;flex:none;width:52px;height:52px;font-size:24px;border-radius:50%;border:3px solid var(--line);background:#fff}
+ body.search #picks:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 10px 24px}
+ #picks button{font:inherit;font-size:16px;display:flex;flex-direction:column;align-items:center;padding:10px 2px;border-radius:20px;border:3px solid var(--line);background:#fff;color:var(--ink)}
+ #picks i{font-style:normal;font-size:44px;line-height:1.2}
+ #picks button:active,.chip:active{transform:scale(.95)}
+ #tools{display:none;position:static}
+ body.printmode #tools{display:flex}
+ #tools button,#tools select{font-size:16px;min-height:44px}
+ body:not(.printmode) .ck{display:none}
+ body:not(.printmode) .card.sel{border-color:var(--line);box-shadow:none}
+ #cats{position:sticky;top:0;z-index:5;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;background:var(--bg);padding:6px 10px;scrollbar-width:none}
+ #cats::-webkit-scrollbar{display:none}
+ .chip{flex:none;min-width:78px;max-width:104px;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:13px;line-height:1.15;padding:6px 8px;border-radius:18px;color:var(--ink)}
+ .chip.on{color:#fff}
+ .chip i{font-size:30px;line-height:1.2}
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 10px 24px}
+ .card{padding:6px}
+ .card:hover{transform:none;border-color:var(--line)}
+ .card:active{transform:scale(.96);border-color:var(--accent)}
+ .card img{aspect-ratio:1;object-fit:contain}
+ .card b{font-size:15px}
+ .fv{top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:30px}
+ .ck{width:44px;height:44px}
+
+ /* vizualizator: desen mare, culori si 4 butoane jos, langa degete */
+ #viewer{background:var(--bg);-webkit-tap-highlight-color:transparent}
+ #viewer.open{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) auto auto;
+  grid-template-areas:"back vt vt more" "stage stage stage stage" "pal pal pal pal" "prev model reset next";gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px))}
+ #bar{display:contents}
+ #bar button{min-width:0;min-height:56px;padding:4px;font:inherit;font-size:15px;line-height:1.15;border-radius:16px;color:var(--ink)}
+ #bar button:active{transform:scale(.95)}
+ #back{grid-area:back}
+ #vt{grid-area:vt;align-self:center;text-align:center;font-size:18px;overflow:hidden;max-height:2.4em}
+ #bar #more{display:block;grid-area:more}
+ #prev{grid-area:prev}#next{grid-area:next}#model{grid-area:model}#reset{grid-area:reset}
+ #bar #prev,#bar #next{font-size:28px}
+ #stage{grid-area:stage;padding:4px;background:#fff;border:3px solid var(--line);border-radius:16px}
+ #stage svg{width:100%;height:100%;border:0}
+ #pal{grid-area:pal;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:8px;padding:2px}
+ .sw{width:100%;max-width:48px;height:auto;aspect-ratio:1}
+ #extra{display:none;position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:calc(max(8px,env(safe-area-inset-top)) + 64px);z-index:2;flex-direction:column;gap:8px;width:220px;padding:10px;background:#fff;border:3px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #0004}
+ #extra.open{display:flex}
+}
 @media print{
  @page{size:A4;margin:10mm}
  html,body{background:#fff}
@@ -69,8 +132,9 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
 </head>
 <body>
 <header>
- <h1>🎨 Planșe de colorat</h1>
- <input id="q" type="search" placeholder="Caută: pisică, litera A, scufița, mandala, scris…" autofocus>
+ <h1>🎨 Colorează</h1>
+ <div id="qwrap"><input id="q" type="search" placeholder="🔍 Caută un desen…" enterkeyhint="search" autocomplete="off"><button id="qclear" type="button" aria-label="Șterge căutarea" hidden>✖</button></div>
+ <button id="parent" type="button">🖨 Părinți</button>
 </header>
 <div id="cats"></div>
 <div id="tools">
@@ -91,18 +155,22 @@ h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}
  <button id="printsel" class="main" disabled>🖨 Printează selecția</button>
  <button id="printall" class="main">🖨 Printează tot ce se vede</button>
 </div>
+<div id="picks" hidden></div>
 <div id="grid"></div>
 <div id="empty">Nu am găsit nimic 🙈 Încearcă alt cuvânt.</div>
 
 <div id="viewer">
  <div id="bar">
   <button id="back">⬅ Înapoi</button>
-  <button id="prev">◀</button><strong id="vt"></strong><button id="next">▶</button>
-  <button id="model">👁 Model colorat</button>
-  <button id="pick">☐ Selectează</button>
-  <button class="main" id="print">🖨 Printează</button>
-  <button id="dlsvg">⬇ SVG</button><button id="dlpng">⬇ PNG</button>
-  <button id="reset">↺ Șterge culorile</button>
+  <button id="prev" aria-label="Desenul dinainte">◀</button><strong id="vt"></strong><button id="next" aria-label="Desenul următor">▶</button>
+  <button id="model">👁 Model</button>
+  <button id="more" type="button" aria-label="Print și descărcare (părinți)">🖨<br>Părinți</button>
+  <div id="extra">
+   <button id="pick">☐ Selectează</button>
+   <button class="main" id="print">🖨 Printează</button>
+   <button id="dlsvg">⬇ SVG</button><button id="dlpng">⬇ PNG</button>
+  </div>
+  <button id="reset">🧽 Șterge</button>
  </div>
  <div id="pal"></div>
  <div id="stage"></div>
@@ -123,17 +191,49 @@ const saveSel=()=>{try{localStorage.setItem("sel",JSON.stringify([...sel]))}catc
 try{$("mode").value=localStorage.getItem("mode")||"duo"}catch(e){}
 $("mode").onchange=()=>{try{localStorage.setItem("mode",$("mode").value)}catch(e){}};
 
-fetch("data/catalog.json").then(r=>r.json()).then(d=>{all=d.map(x=>({...x,hay:norm(x.title+" "+x.category+" "+x.tags)}));render()});
+fetch("data/catalog.json").then(r=>r.json()).then(d=>{all=d.map(x=>({...x,hay:norm(x.title+" "+x.category+" "+x.tags),tw:norm(x.title).split(/[^a-z0-9]+/)}));render()});
 
-$("cats").innerHTML=CATS.map(([k,l])=>`<button class="chip${k==="toate"?" on":""}" data-k="${k}">${l}</button>`).join("");
-$("cats").onclick=e=>{const k=e.target.dataset.k;if(!k)return;cat=k;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.k===k));render()};
+$("cats").innerHTML=CATS.map(([k,l])=>{const n=l.indexOf(" ");return`<button class="chip" data-k="${k}"><i>${l.slice(0,n)}</i> <span>${l.slice(n+1)}</span></button>`}).join("");
+const markCat=()=>document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.k===cat));
+markCat();
+$("cats").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.k;markCat();render()};
 $("q").oninput=render;
+$("q").onkeydown=e=>{if(e.key==="Enter")$("q").blur()};
+$("qclear").onclick=()=>{$("q").value="";render();scrollTo(0,0)};
+
+/* ---------- tabul "Caută" (doar pe telefon): butoane cu poze, copilul nu stie sa scrie ---------- */
+const PICKS=[["🐱","pisică"],["🐶","câine"],["🦁","leu"],["🐘","elefant"],["🦋","fluture"],["🐟","pește"],["🐰","iepure"],["🐮","vacă"],["🚗","mașină"],["🚂","tren"],["✈️","avion"],["🚀","rachetă"],["🚜","tractor"],["🦖","dinozaur"],["🤖","robot"],["👑","prințesă"],["🏰","castel"],["🌸","floare"],["🌈","curcubeu"],["🍓","căpșună"],["🎅","Moș"],["🎄","brad"],["⛄","zăpadă"],["❤️","inimă"]];
+$("picks").innerHTML=PICKS.map(([e,w])=>`<button type="button" data-w="${w}"><i>${e}</i>${w}</button>`).join("");
+$("picks").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("q").value=b.dataset.w;render();scrollTo(0,0)};
+const phoneMq=matchMedia("(max-width:700px), (max-height:500px) and (pointer:coarse)");
+const searchTab=()=>phoneMq.matches&&location.hash==="#cauta";
+function setPrintMode(on){document.body.classList.toggle("printmode",on);$("parent").textContent=on?"✔ Gata":"🖨 Părinți"}
+$("parent").onclick=()=>setPrintMode(!document.body.classList.contains("printmode"));
+function markTab(){
+ document.body.classList.toggle("search",searchTab());
+ const k=searchTab()?"cauta":"planse";
+ document.querySelectorAll("#bottomNav a").forEach(a=>{if(a.dataset.k==="planse"||a.dataset.k==="cauta")a.classList.toggle("on",a.dataset.k===k)});
+}
+function openTab(){ // la schimbarea tabului: o luam de la capat
+ closeViewer();setPrintMode(false);$("q").value="";cat="toate";markCat();markTab();render();scrollTo(0,0);
+}
+addEventListener("hashchange",openTab);
+phoneMq.addEventListener("change",()=>{markTab();render()});
+document.querySelector("#bottomNav").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&(a.dataset.k==="planse"||a.dataset.k==="cauta"))closeViewer()});
+if(!phoneMq.matches)$("q").focus(); // pe telefon tastatura ar sari singura
 
 function render(){
  const words=norm($("q").value).split(/\s+/).filter(Boolean);
  shown=all.filter(x=>(cat==="toate"||(cat==="fav"?fav.has(x.id):x.category===cat))&&words.every(w=>x.hay.includes(w)));
- $("grid").innerHTML=shown.map((x,i)=>`<div class="card${sel.has(x.id)?" sel":""}" data-i="${i}"><div class="ck" data-ck="1"></div><div class="fv${fav.has(x.id)?" on":""}" data-fv="1">${fav.has(x.id)?"⭐":"☆"}</div><img loading="lazy" src="data/${x.file}" alt=""><b>${x.title}</b></div>`).join("");
- $("empty").style.display=shown.length?"none":"block";
+ // la cautare, desenele cu cuvantul in titlu vin primele ("măr" = mărul, nu tot ce contine "mar")
+ if(words.length){const rank=x=>words.reduce((n,w)=>n+(x.tw.includes(w)?0:x.tw.some(t=>t.startsWith(w))?1:2),["litere","scris","matematica","logica"].includes(x.category)?.5:0);shown.sort((a,b)=>rank(a)-rank(b))}
+ const idle=searchTab()&&!words.length; // tabul Caută, inca fara cuvant: doar butoanele cu poze
+ $("picks").hidden=!idle;$("qclear").hidden=!words.length;
+ if(idle)shown=[];
+ // "Poza ta" (poza.html) nu mai are buton in meniu: e primul card din Colorează
+ const poza=!searchTab()&&!words.length&&cat==="toate"?'<a class="card pz" href="poza.html"><i>📷</i><b>Poza ta</b></a>':"";
+ $("grid").innerHTML=poza+shown.map((x,i)=>`<div class="card${sel.has(x.id)?" sel":""}" data-i="${i}"><div class="ck" data-ck="1"></div><div class="fv${fav.has(x.id)?" on":""}" data-fv="1">${fav.has(x.id)?"⭐":"☆"}</div><img loading="lazy" src="data/${x.file}" alt=""><b>${x.title}</b></div>`).join("");
+ $("empty").style.display=shown.length||idle?"none":"block";
  updateTools();
 }
 function updateTools(){
@@ -145,7 +245,7 @@ function updateTools(){
 }
 function toggle(id){sel.has(id)?sel.delete(id):sel.add(id);saveSel()}
 $("grid").onclick=e=>{
- const c=e.target.closest(".card");if(!c)return;
+ const c=e.target.closest(".card[data-i]");if(!c)return;
  const x=shown[+c.dataset.i];
  if(e.target.dataset.fv){fav.has(x.id)?fav.delete(x.id):fav.add(x.id);saveFav();if(cat==="fav")render();else{e.target.textContent=fav.has(x.id)?"⭐":"☆"}}
  else if(e.target.dataset.ck){toggle(x.id);c.classList.toggle("sel",sel.has(x.id));updateTools()}
@@ -161,31 +261,51 @@ const txt=u=>fetch("data/"+u).then(r=>r.text());
 async function openItem(i){
  if(i<0||i>=shown.length)return;
  cur=i;const x=shown[i];showModel=false;
+ if(!$("viewer").classList.contains("open"))history.pushState({v:1},"");
+ $("viewer").classList.add("open");$("extra").classList.remove("open");
  $("vt").textContent=x.title;
- $("stage").innerHTML=await txt(x.file);
+ const markup=await txt(x.file);
+ if(shown[cur]!==x)return; // copilul a apasat deja alt desen
+ $("stage").innerHTML=markup;
+ curSvg().dataset.id=x.id;
+ const paint=loadPaint(x.id);fills().forEach((e,n)=>{if(paint[n])e.style.fill=paint[n]});
  const has=!!x.color;
- $("model").style.display=has?"":"none";$("model").textContent="👁 Model colorat";
+ $("model").style.display=has?"":"none";$("model").textContent="👁 Model";
  $("pal").style.display=$("reset").style.display=$("stage").querySelector(".f")?"":"none";
  $("pick").textContent=sel.has(x.id)?"☑ Selectat":"☐ Selectează";
- $("viewer").classList.add("open");
 }
+const loadPaint=id=>{try{return JSON.parse(localStorage.getItem("paint_"+id)||"{}")}catch(e){return{}}};
+const fills=()=>[...curSvg().querySelectorAll(".f")];
+function savePaint(){
+ const p={};fills().forEach((e,n)=>{if(e.style.fill)p[n]=e.style.fill});
+ try{localStorage.setItem("paint_"+curSvg().dataset.id,JSON.stringify(p))}catch(e){}
+}
+function closeViewer(){
+ if(!$("viewer").classList.contains("open"))return;
+ $("viewer").classList.remove("open");$("extra").classList.remove("open");
+ document.querySelectorAll(".card[data-i]").forEach(c=>c.classList.toggle("sel",sel.has(shown[+c.dataset.i].id)));
+ updateTools();
+}
+addEventListener("popstate",e=>{if(!(e.state&&e.state.v))closeViewer()});
+$("more").onclick=()=>$("extra").classList.toggle("open");
+$("extra").addEventListener("click",()=>$("extra").classList.remove("open"));
 $("model").onclick=async()=>{
  const x=shown[cur];showModel=!showModel;
  const svgs=$("stage").querySelectorAll("svg");
  if(showModel){
   if(svgs.length<2){const d=document.createElement("div");d.innerHTML=await txt(x.color);$("stage").appendChild(d.firstElementChild)}
   $("stage").querySelectorAll("svg")[0].style.display="none";$("stage").querySelectorAll("svg")[1].style.display="";
-  $("model").textContent="✏️ Înapoi la contur";
+  $("model").textContent="✏️ Contur";
  }else{
   $("stage").querySelectorAll("svg")[0].style.display="";const m=$("stage").querySelectorAll("svg")[1];if(m)m.style.display="none";
-  $("model").textContent="👁 Model colorat";
+  $("model").textContent="👁 Model";
  }
 };
 $("pick").onclick=()=>{const x=shown[cur];toggle(x.id);$("pick").textContent=sel.has(x.id)?"☑ Selectat":"☐ Selectează"};
-$("stage").onclick=e=>{const t=e.target;if(!showModel&&t.classList&&t.classList.contains("f"))t.style.fill=color};
-$("back").onclick=()=>{$("viewer").classList.remove("open");render()};
+$("stage").onclick=e=>{$("extra").classList.remove("open");const t=e.target;if(!showModel&&t.classList&&t.classList.contains("f")){t.style.fill=color;savePaint()}};
+$("back").onclick=()=>{if(history.state&&history.state.v)history.back();else closeViewer()};
 $("prev").onclick=()=>openItem(cur-1);$("next").onclick=()=>openItem(cur+1);
-$("reset").onclick=()=>$("stage").querySelector("svg").querySelectorAll(".f").forEach(e=>e.style.fill="");
+$("reset").onclick=()=>{if(!fills().some(e=>e.style.fill)||!confirm("Ștergi culorile de pe desen?"))return;fills().forEach(e=>e.style.fill="");savePaint()};
 document.addEventListener("keydown",e=>{if(!$("viewer").classList.contains("open"))return;
  if(e.key==="Escape")$("back").click();if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
 const curSvg=()=>$("stage").querySelector("svg");
@@ -282,8 +402,8 @@ $("printall").onclick=()=>{
  if(shown.length>40&&!confirm("Se pregătesc "+shown.length+" planșe pentru printare. Continui?"))return;
  printItems(shown);
 };
-document.addEventListener("keydown",e=>{if(!$("viewer").classList.contains("open"))return;if(e.key==="ArrowRight")openItem(cur+1);else if(e.key==="ArrowLeft")openItem(cur-1);else if(e.key==="Escape")$("back").click()});
 $("print").onclick=()=>printItems([shown[cur]]);
+markTab();
 </script>
 </body>
 </html>

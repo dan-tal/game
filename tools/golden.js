@@ -244,7 +244,7 @@ async function playOne(browser, base, key, dumpDir, label) {
     if (process.env.LOGSTEPS) console.log(label + ' pas ' + step + ' r=' + r.toFixed(3));
     if (r < 0.30 && allow('tap')) {
       // atingere pe scena
-      // zona sigura: fara butonul 🏠 / sunet / TV din colturile de sus (altfel testul iese din joc)
+      // zona sigura: fara butonul 🏠 / sunet din colturile de sus (altfel testul iese din joc)
       await page.mouse.click(70 + Math.floor(rnd() * 340), 130 + Math.floor(rnd() * 560));
     } else if (r < 0.55 && r >= 0.30 && allow('btn')) {
       // un buton HTML activ din scena (carti, optiuni, litere) — ales de test

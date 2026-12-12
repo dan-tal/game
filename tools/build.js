@@ -35,8 +35,8 @@ if (minify) {
 }
 
 // ce se copiaza neschimbat (cai relative la radacina)
-var STATIC = ['sw.js', 'version.js', 'site.webmanifest', 'favicon.svg', 'icons', 'games/assets'];
-var PAGES = ['index.html', 'admin.html', 'tv.html'];
+var STATIC = ['sw.js', 'version.js', 'nozoom.js', 'menu.css', 'site.webmanifest', 'favicon.svg', 'icons', 'games/assets'];
+var PAGES = ['index.html', 'admin.html'];
 
 function hash(buf) { return crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10); }
 function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); }

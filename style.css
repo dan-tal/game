@@ -5,7 +5,6 @@
   cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><circle cx='24' cy='24' r='18' fill='white' stroke='black' stroke-width='2'/><circle cx='24' cy='24' r='13' fill='%23ffca28' stroke='black' stroke-width='2'/><circle cx='24' cy='24' r='4' fill='%23e53935'/></svg>") 24 24, auto !important;
 }
 html, body {
-  --nav-h: calc(58px + env(safe-area-inset-bottom, 0px));
   margin: 0; padding: 0; height: 100%;
   background: #6ec6f1;
   font-family: 'Comic Sans MS', 'Segoe UI', Verdana, sans-serif;
@@ -159,33 +158,6 @@ canvas {
   user-select: none;
 }
 .dpadBtn:active { background: rgba(255,255,255,0.95); transform: scale(0.94); }
-
-/* meniul de jos (telefon): acasa, sunet, linkuri — lipit de margini, fara spatii */
-#bottomNav {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  display: flex;
-  background: #fff;
-  border-top: 2px solid #ffb300;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  z-index: 50;
-}
-#bottomNav > * {
-  flex: 1 1 0;
-  min-width: 0; min-height: 56px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  margin: 0; padding: 4px 0;
-  border: 0; border-radius: 0;
-  background: transparent;
-  color: #444;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-#bottomNav > * + * { border-left: 1px solid #ffe0a3; }
-#bottomNav > *:active { background: #fff3c4; }
-#bottomNav .ic { font-size: 24px; line-height: 1; }
-#bottomNav .lb { font-size: 11px; margin-top: 2px; white-space: nowrap; }
 
 #creditsBadge {
   position: absolute;
@@ -914,25 +886,6 @@ canvas {
   font-family: Consolas, 'Courier New', monospace;
 }
 
-/* telefon tinut pe orizontala: scena ramane portret (mica), deci ii spunem
-   copilului/parintelui sa il intoarca — nu blocam jocul */
-#rotateHint {
-  display: none;
-  position: fixed;
-  left: 12px; right: 12px; top: 50%;
-  transform: translateY(-50%);
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
-  color: rgba(0,0,0,0.55);
-  pointer-events: none;
-  z-index: 0;
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  #rotateHint { display: block; max-width: calc(50vw - 0.3 * 100vh - 24px); }
-  #wrap { position: relative; z-index: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .shake, .hint, .practiceTile.hint { animation: none !important; }
 }
@@ -1068,6 +1021,7 @@ canvas {
 
 /* setari: foaie deasupra meniului de jos (sunet + panou parinti) */
 #settingsSheet {
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   position: fixed;
   left: 0; right: 0; bottom: var(--nav-h);
   display: none;
