@@ -60,6 +60,13 @@ var Credits = (function () {
     render();
   }
 
+  // inapoiaza costul unui joc care n-a mai inceput (nu se numara ca stelute castigate)
+  function refund(n) {
+    amount += amountOf(n);
+    save();
+    render();
+  }
+
   function spend(n) {
     var cost = amountOf(n);
     if (amount < cost) return false;
@@ -104,6 +111,6 @@ var Credits = (function () {
 
   return {
     init: init, get: get, getTotalEarned: getTotalEarned, add: add, grant: grant,
-    spend: spend, deduct: deduct, reset: reset, gameCost: gameCost
+    spend: spend, refund: refund, deduct: deduct, reset: reset, gameCost: gameCost
   };
 })();

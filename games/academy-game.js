@@ -146,7 +146,7 @@
       var lv = Levels.info();
       showScreen({
         level: lv,
-        title: 'Academia Vesela',
+        title: 'Academia Veselă',
         line: 'Nivel ' + lv.number + ': ' + lv.name,
         button: 'Începe lecția! ▶',
         speak: 'Bine ai venit la academie! Ești ' + lv.name + '. Hai să învățăm!'

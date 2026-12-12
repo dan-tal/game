@@ -92,9 +92,11 @@
   // ---------- Reset steluțe din meniu (cu intrebare, ca sa nu se stearga din greseala) ----------
   document.getElementById('resetStarsBtn').addEventListener('click', function () {
     toggleSettings(false);
-    if (!window.confirm('Ștergi toate steluțele? Jocurile deblocate se vor bloca din nou.')) return;
-    Credits.reset();
-    buildMenu();
+    ParentGate.ask(function () {
+      if (!window.confirm('Ștergi toate steluțele? Jocurile deblocate se vor bloca din nou.')) return;
+      Credits.reset();
+      buildMenu();
+    });
   });
 
   // ---------- Ecran care nu se stinge cat se joaca ----------
@@ -212,8 +214,18 @@
     menuEl.scrollTop = 0;
   }
 
+  // costul platit pentru un joc care inca n-a inceput: daca iese din exercitii sau din ecranul
+  // de alegere, il primeste inapoi. "Inceput" = s-au terminat exercitiile de intrare sau scena e in joc
+  var unstartedCost = 0;
+  window.addEventListener('arcade:started', function () { unstartedCost = 0; });
+  var playingStageEl = document.getElementById('stage');
+  new MutationObserver(function () {
+    if (playingStageEl.classList.contains('playing')) unstartedCost = 0;
+  }).observe(playingStageEl, { attributes: true, attributeFilter: ['class'] });
+
   var currentGame = null;
   function stopCurrentGame() {
+    if (unstartedCost) { Credits.refund(unstartedCost); unstartedCost = 0; }
     if (currentGame && currentGame.deactivate) currentGame.deactivate();
     currentGame = null;
   }
@@ -297,9 +309,11 @@
       return;
     }
 
-    Credits.spend(GamesCatalog.costOf(entry.key));
-    menuEl.classList.remove('show');
     stopCurrentGame();
+    var cost = GamesCatalog.costOf(entry.key);
+    Credits.spend(cost);
+    unstartedCost = cost;
+    menuEl.classList.remove('show');
     currentGame = game;
     pushGameState();
     acquireWake();

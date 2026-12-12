@@ -106,6 +106,7 @@
         return [steer];
       },
       onActivate: spec.onActivate,
+      onDeactivate: spec.onDeactivate,
       reset: function () { basket.x = W / 2; },
       move: function (dt) {
         basket.x += steer.dir() * basket.speed * (dt / UNIT);

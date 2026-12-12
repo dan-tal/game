@@ -18,22 +18,19 @@ body{font-family:"Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:
 #bar{flex:1;height:18px;background:#fff;border:3px solid var(--line);border-radius:12px;overflow:hidden}
 #fill{height:100%;width:0;background:var(--ok);transition:width .4s}
 #cnt{font-size:15px;min-width:64px;text-align:right}
-#cats{display:flex;gap:6px;overflow-x:auto;padding:0 10px 6px;scrollbar-width:none}
-#cats::-webkit-scrollbar{display:none}
-.chip{flex:none;font-size:17px;min-height:48px;padding:6px 14px;border-radius:20px;border:3px solid var(--line);background:#fff;font-family:inherit}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 14px;text-align:center}
 #pic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 #pic img{max-width:100%;max-height:100%;border:3px solid var(--line);border-radius:20px;background:#fff;object-fit:contain}
 #name{font-size:clamp(28px,8vw,46px);font-weight:bold;margin:8px 0 2px}
-#warn{font-size:13px;color:#b36b00;min-height:16px}
 #btns{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;padding:8px 12px 12px}
 #btns button{font-family:inherit;font-size:clamp(17px,5vw,24px);padding:16px 6px;border-radius:20px;border:4px solid var(--line);background:#fff;color:var(--ink)}
 #btns #done{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:bold}
 #btns button:active{transform:scale(.96)}
+#start h1,#end h1{margin:0}
+#hub{padding:0}
 #start,#end{position:fixed;inset:0 0 var(--nav-h,0px) 0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:5}
 #end{display:none}
-#start{overflow:auto;justify-content:safe center}
+#start{overflow:auto;justify-content:flex-start;gap:12px;padding:max(12px,env(safe-area-inset-top)) 12px 24px}
 #adv summary{list-style:none;display:inline-block}
 #adv summary::-webkit-details-marker{display:none}
 button{color:var(--ink)}
@@ -45,18 +42,18 @@ button{color:var(--ink)}
 #cheer{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(60px,22vw,120px);z-index:4;pointer-events:none;animation:pop .7s ease}
 @keyframes pop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="top">
+ <button id="up" class="nav-btn" type="button">⬅ Înapoi</button>
  <div id="bar"><div id="fill"></div></div>
  <div id="cnt"></div>
 </div>
-<div id="cats"></div>
 <div id="stage">
  <div id="pic"><img id="img" alt=""></div>
  <div id="name"></div>
- <div id="warn"></div>
-</div>
+ </div>
 <div id="btns">
  <button id="skip">Sari ➜</button>
  <button id="done">✓ Am învățat!</button>
@@ -64,9 +61,9 @@ button{color:var(--ink)}
 </div>
 
 <div id="start">
- <h1>🌟 Hai să învățăm!</h1>
+ <h1>🧒 Învață</h1>
  <p id="sinfo"></p>
- <button class="big" id="go">▶ Începe</button>
+ <div id="hub" class="tiles"></div>
  <details id="adv"><summary class="sec">⚙️ Voce (pentru părinți)</summary>
   <div><label style="font-size:16px">Voce:<br><select id="vsel" class="sec" style="max-width:88vw"></select></label>
  <label style="font-size:16px">Viteză:<br><select id="vspd" class="sec"><option value="0.8">Foarte lent</option><option value="1">Lent</option><option value="1.3">Normal</option></select></label>
@@ -84,10 +81,11 @@ button{color:var(--ink)}
 </div>
 <div id="cheer">⭐</div>
 
+<script src="../gate.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CATS=[["toate","🌈 Toate"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["craciun","🎄 Crăciun"],["iarna","❄️ Iarnă"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"]];
-let all=[],learned=new Set(),cat="toate",queue=[],cur=null,voice=null,voices=[];
+let all=[],learned=new Set(),replay=null,cat="toate",queue=[],cur=null,voice=null,voices=[];
 try{learned=new Set(JSON.parse(localStorage.getItem("learned")||"[]"));cat=localStorage.getItem("lcat")||"toate"}catch(e){}
 const save=()=>{try{localStorage.setItem("learned",JSON.stringify([...learned]));localStorage.setItem("lcat",cat)}catch(e){}};
 
@@ -112,7 +110,7 @@ function mk(t,rate,pitch){
  const u=new SpeechSynthesisUtterance(t);
  u.lang="ro-RO";if(voice)u.voice=voice;
  u.rate=Math.min(2,rate*spd);u.pitch=pitch;u.volume=1;
- u.onerror=e=>{lastErr=e&&e.error||"eroare";warn()};
+ u.onerror=e=>{const er=e&&e.error||"eroare";if(er==="interrupted"||er==="canceled")return;lastErr=er;warn()};   // oprirea unei fraze nu e eroare
  window._u=u;               // iOS: nu lăsa obiectul să fie colectat
  return u;
 }
@@ -139,20 +137,32 @@ function vinfo(){
  return voice?("Voce: "+voice.name+" ("+voice.lang+")"):("Nu văd voce în română ("+voices.length+" voci în total)");
 }
 function warn(){
- $("warn").textContent=(lastErr?"Eroare voce: "+lastErr+" · ":"")+(voice?"":vinfo());
+ // doar in setarile vocii (pentru parinti): pe ecranul copilului nu apar texte tehnice
+ $("vstat").textContent=(lastErr?"Eroare voce: "+lastErr+" · ":"")+vinfo();
 }
 
 /* ---------- date ---------- */
 setTimeout(()=>{loadVoices();$("vstat").textContent=vinfo()},400);
-fetch("data/catalog.json").then(r=>r.json()).then(d=>{all=d.filter(x=>x.learn);buildCats();info()});
+fetch("data/catalog.json").then(r=>r.json()).then(d=>{all=d.filter(x=>x.learn);cat="toate";buildCats();info()});
 function buildCats(){
- $("cats").innerHTML=CATS.map(([k,l])=>`<button class="chip${k===cat?" on":""}" data-k="${k}">${l}</button>`).join("");
+ $("hub").innerHTML=[...CATS.slice(1),CATS[0]].map(([k,l])=>{
+  const n=l.indexOf(" "),p=all.filter(x=>k==="toate"||x.category===k),got=p.filter(x=>learned.has(x.id)).length;
+  return`<button type="button" class="tile" data-k="${k}"><i>${l.slice(0,n)}</i>${l.slice(n+1)}<small>${got}/${p.length} ⭐</small></button>`}).join("");
 }
-$("cats").onclick=e=>{const k=e.target.dataset.k;if(!k)return;cat=k;save();buildCats();info();if($("start").style.display==="none")nextItem()};
+$("hub").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ replay=null;cat=b.dataset.k;save();loadVoices();unlock();   // deblocheaza sunetul pe iOS (in interiorul atingerii)
+ history.pushState({l:1},"");$("start").style.display="none";nextItem()};
+function goHome(){
+ try{seq++;synth&&synth.cancel()}catch(e){}
+ cur=null;$("end").style.display="none";$("start").style.display="flex";buildCats();info();
+}
+const leave=()=>{if(history.state&&history.state.l)history.back();else goHome()};
+addEventListener("popstate",e=>{if(!(e.state&&e.state.l))goHome()});
+$("up").onclick=leave;
 const pool=()=>all.filter(x=>cat==="toate"||x.category===cat);
 function info(){
  const p=pool(),n=p.filter(x=>learned.has(x.id)).length;
- $("sinfo").textContent=n+" din "+p.length+" învățate";
+ $("sinfo").textContent=all.filter(x=>learned.has(x.id)).length+" din "+all.length+" învățate";
  $("fill").style.width=(p.length?100*n/p.length:0)+"%";
  $("cnt").textContent=n+"/"+p.length;
 }
@@ -160,11 +170,12 @@ function info(){
 /* ---------- flux ---------- */
 function nextItem(after){
  const p=pool();
- const left=p.filter(x=>!learned.has(x.id));
+ const seen=replay||learned;       // la "De la început" se parcurg toate din nou, fara sa se piarda stelutele
+ const left=p.filter(x=>!seen.has(x.id));
  if(!left.length){show(null);return}
  // continuă în ordine după elementul curent; apoi de la început
  let i=after?p.findIndex(x=>x.id===after):-1,pick=null;
- for(let k=1;k<=p.length;k++){const x=p[(i+k)%p.length];if(!learned.has(x.id)){pick=x;break}}
+ for(let k=1;k<=p.length;k++){const x=p[(i+k)%p.length];if(!seen.has(x.id)){pick=x;break}}
  show(pick);
 }
 function show(x){
@@ -176,10 +187,6 @@ function show(x){
  $("name").textContent=x.title;
  warn();speak(x.say);
 }
-$("go").onclick=()=>{
- loadVoices();
-unlock();                 // deblochează sunetul pe iOS (în interiorul atingerii)
- $("start").style.display="none";nextItem()};
 $("vsel").onchange=()=>{voice=voices.find(v=>v.name===$("vsel").value&&/^ro([-_]|$)/i.test(v.lang))||voice;try{localStorage.setItem("vname",voice?voice.name:"")}catch(e){};savedVoice=voice?voice.name:"";$("vstat").textContent=vinfo();speak("Salut! Eu sunt vocea care te ajută să înveți.")};
 $("vspd").value=String(spd);if(!$("vspd").value)$("vspd").value="1";
 $("vspd").onchange=()=>{spd=parseFloat($("vspd").value)||1;try{localStorage.setItem("vspd",String(spd))}catch(e){};speak("Așa vorbesc eu acum.")};
@@ -187,10 +194,10 @@ $("test").onclick=()=>{loadVoices();speak("Salut! Eu sunt vocea care te ajută s
 $("say").onclick=()=>cur&&speak(cur.say);
 $("img").onclick=()=>cur&&speak(cur.say);
 $("name").onclick=()=>cur&&speak(cur.say);
-$("skip").onclick=()=>cur&&nextItem(cur.id);
+$("skip").onclick=()=>{if(!cur)return;if(replay)replay.add(cur.id);nextItem(cur.id)};
 $("done").onclick=()=>{
  if(!cur)return;
- learned.add(cur.id);save();info();
+ learned.add(cur.id);if(replay)replay.add(cur.id);save();info();
  const ch=$("cheer");ch.textContent=["⭐","🎉","👏","🌟","🥳"][Math.floor(Math.random()*5)];
  ch.style.display="flex";ch.style.animation="none";void ch.offsetWidth;ch.style.animation="";
  setTimeout(()=>ch.style.display="none",650);
@@ -203,9 +210,9 @@ $("done").onclick=()=>{
  // siguranță dacă onend nu vine
  const mark=cur;setTimeout(()=>{if(cur===mark)nextItem(id)},2500);
 };
-$("reset").onclick=()=>{if(confirm("Ștergi tot progresul?")){learned.clear();save();info()}};
-$("again").onclick=()=>{pool().forEach(x=>learned.delete(x.id));save();info();nextItem()};
-$("endback").onclick=()=>{$("end").style.display="none";$("start").style.display="flex";info()};
+$("reset").onclick=()=>ParentGate.ask(()=>{if(confirm("Ștergi tot progresul?")){learned.clear();save();buildCats();info()}});
+$("again").onclick=()=>{replay=new Set();nextItem()};
+$("endback").onclick=leave;
 
 /* glisare stânga = sari peste */
 let tx=null;

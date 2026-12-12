@@ -1028,8 +1028,11 @@ var Exercises = (function () {
     var cap = window.ChildAge ? ChildAge.profile().introExercises : null;
     if (cap) count = Math.min(count, cap);
     // 0 = parintele a oprit exercitiile de dinaintea jocurilor
-    if (!(count > 0)) { if (onAllComplete) onAllComplete(); return; }
-    askSeries('visual', count, 'Hai să facem exerciții! 🌟', 'Privește și alege la fel:', onAllComplete);
+    if (!(count > 0)) { window.dispatchEvent(new CustomEvent('arcade:started')); if (onAllComplete) onAllComplete(); return; }
+    askSeries('visual', count, 'Hai să facem exerciții! 🌟', 'Privește și alege la fel:', function () {
+      window.dispatchEvent(new CustomEvent('arcade:started')); // de aici incepe jocul (vezi shell.js)
+      if (onAllComplete) onAllComplete();
+    });
   }
 
   function isShowing() {

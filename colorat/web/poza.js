@@ -674,7 +674,7 @@ function process() {
   lineA = haloOf(lines);
   R = regionStats(C.rgb);
   makePalette(); makeLabels();
-  regCol = new Uint32Array(nReg + 1); undo = [];
+  regCol = new Uint32Array(nReg + 1); undo = []; $('bUndo').disabled = true;
   cv.width = W; cv.height = H;
   imgData = ctx.createImageData(W, H); img32 = new Uint32Array(imgData.data.buffer);
   buildNums(); drawAll(); renderPal(); layout();
@@ -714,7 +714,7 @@ function renderPal() {
 }
 $('pal').onclick = e => { const c = e.target.dataset.c; if (!c) return; color = c; renderPal(); };
 
-function pushUndo() { undo.push(regCol.slice()); if (undo.length > 30) undo.shift(); }
+function pushUndo() { undo.push(regCol.slice()); if (undo.length > 30) undo.shift(); $('bUndo').disabled = false; }
 function pickRegion(x, y) {
   const i = y * W + x;
   if (!lines[i]) return base[i];
@@ -739,7 +739,7 @@ cv.onclick = e => {
   if (!reg || regCol[reg] === c) return;
   pushUndo(); regCol[reg] = c; paintRegion(reg); syncNums();
 };
-$('bUndo').onclick = () => { if (undo.length) { regCol = undo.pop(); drawAll(); syncNums(); } };
+$('bUndo').onclick = () => { if (undo.length) { regCol = undo.pop(); drawAll(); syncNums(); } $('bUndo').disabled = !undo.length; };
 $('bAuto').onclick = () => { pushUndo(); regCol = autoCols(); drawAll(); syncNums(); };
 $('bNum').onclick = () => { S.nums = !S.nums; saveS(); $('bNum').classList.toggle('on', S.nums); if (S.nums && pal.length) color = pal[0].hex; syncNums(); renderPal(); };
 $('bZoom').onclick = () => { zoom = zoom >= 3 ? 1 : zoom + 1; $('zl').textContent = zoom + '×'; layout(); };

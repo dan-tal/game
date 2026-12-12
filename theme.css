@@ -1,0 +1,38 @@
+/* theme.css — un singur aspect pentru toata aplicatia (jocuri, colorat, invata, poza, parinti).
+   Se incarca ULTIMUL pe fiecare pagina. Aspectul meniului de jos e in menu.css. */
+:root{
+ --font:'Comic Sans MS','Chalkboard SE','Segoe UI',Verdana,sans-serif;
+ --bg:#fff3c4;--ink:#4e342e;--title:#ff6f00;--accent:#ff6f00;--ok:#43a047;--line:#ffe0a3;
+ --shadow:0 4px 0 rgba(0,0,0,.14);
+}
+html,body{background:var(--bg)}
+body{font-family:var(--font);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,input,select,.btn{font-family:var(--font)}
+h1,.screen h1,header h1,#top h1,#start h1,#end h1,.admHead h1{color:var(--title);font-size:clamp(24px,6.5vw,34px)}
+
+/* grila de butoane mari: aceeasi in Colorează, Caută, Învață */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 12px 24px;width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
+.tiles[hidden]{display:none}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:104px;padding:10px 4px;border:3px solid transparent;border-radius:18px;
+ background:#fff;box-shadow:var(--shadow);color:var(--ink);font:bold 15px/1.2 var(--font);text-decoration:none;cursor:pointer}
+.tile i{font-style:normal;font-size:44px;line-height:1.15}
+.tile small{font-weight:normal;font-size:13px;color:var(--title)}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
+
+/* aceleasi butoane peste tot: albe cu umbra; cel principal verde */
+.card,#bar button,#btns button,#toolbar button,#tools button,#tools select,.btn,.sec,.nav-btn,#crop button,#sheet button,#pbox button,.admBack{
+ border-color:transparent;border-radius:18px;box-shadow:var(--shadow);background-color:#fff}
+#bar button.main,button.main,.btn.main,#btns #done,button.big{background-color:var(--ok);border-color:var(--ok);color:#fff}
+#tools button.main{background-color:var(--ok);color:#fff}
+button.on,.seg button.on{background-color:var(--ok);border-color:var(--ok);color:#fff}
+.nav-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:48px;padding:4px 14px;border:3px solid transparent;color:var(--ink);font:bold 15px var(--font);text-decoration:none;cursor:pointer}
+.nav-btn[hidden]{display:none}
+.admBack{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;color:var(--ink)}
+
+#toolbar,#pal,#tools{background:var(--bg);border-color:transparent}
+
+/* telefon: ecranele de joc fara chenar, pe tot fundalul — ca restul aplicatiei */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+ .screen{border:0;border-radius:0}
+ canvas#game{box-shadow:none}
+}

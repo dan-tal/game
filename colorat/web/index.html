@@ -60,7 +60,7 @@ button{color:var(--ink)}
 .sheet.cut .pc{position:absolute}
 .sheet.cut .pc b{display:block;font:bold 9pt "Trebuchet MS",sans-serif;color:#555}
 .sheet.cut .pc svg{display:block;outline:1.5px dashed #aaa}
-#parent,#more,#picks,#qclear{display:none}
+#parent,#more,#qclear{display:none}
 #extra{display:contents}
 #qwrap{display:flex;gap:6px;justify-content:center;align-items:center}
 .chip i{font-style:normal}
@@ -71,24 +71,18 @@ button{color:var(--ink)}
  #parent{display:block;font:inherit;font-size:14px;min-height:44px;padding:4px 12px;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink)}
  body.printmode #parent{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:bold}
  #qwrap{display:none}
- body.search #qwrap{display:flex;flex:1}
- body.search h1,body.search #parent,body.search #cats{display:none}
+ body.search #qwrap{display:flex}
+ header{flex-wrap:wrap}
+ h1{text-align:center}
+ body.search #qwrap{flex:1 1 100%}
+ body.search #parent,body.hub #parent,#cats{display:none}
  #q{flex:1;min-width:0;font-size:22px}
  body.search #qclear:not([hidden]){display:block;flex:none;width:52px;height:52px;font-size:24px;border-radius:50%;border:3px solid var(--line);background:#fff}
- body.search #picks:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 10px 24px}
- #picks button{font:inherit;font-size:16px;display:flex;flex-direction:column;align-items:center;padding:10px 2px;border-radius:20px;border:3px solid var(--line);background:#fff;color:var(--ink)}
- #picks i{font-style:normal;font-size:44px;line-height:1.2}
- #picks button:active,.chip:active{transform:scale(.95)}
  #tools{display:none;position:static}
  body.printmode #tools{display:flex}
  #tools button,#tools select{font-size:16px;min-height:44px}
  body:not(.printmode) .ck{display:none}
  body:not(.printmode) .card.sel{border-color:var(--line);box-shadow:none}
- #cats{position:sticky;top:0;z-index:5;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;background:var(--bg);padding:6px 10px;scrollbar-width:none}
- #cats::-webkit-scrollbar{display:none}
- .chip{flex:none;min-width:78px;max-width:104px;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:13px;line-height:1.15;padding:6px 8px;border-radius:18px;color:var(--ink)}
- .chip.on{color:#fff}
- .chip i{font-size:30px;line-height:1.2}
  #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 10px 24px}
  .card{padding:6px}
  .card:hover{transform:none;border-color:var(--line)}
@@ -129,9 +123,11 @@ button{color:var(--ink)}
  .sheet.two svg{height:128mm;width:auto}
 }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <header>
+ <button id="up" class="nav-btn" type="button" hidden>⬅ Înapoi</button>
  <h1>🎨 Colorează</h1>
  <div id="qwrap"><input id="q" type="search" placeholder="🔍 Caută un desen…" enterkeyhint="search" autocomplete="off"><button id="qclear" type="button" aria-label="Șterge căutarea" hidden>✖</button></div>
  <button id="parent" type="button">🖨 Părinți</button>
@@ -155,7 +151,8 @@ button{color:var(--ink)}
  <button id="printsel" class="main" disabled>🖨 Printează selecția</button>
  <button id="printall" class="main">🖨 Printează tot ce se vede</button>
 </div>
-<div id="picks" hidden></div>
+<div id="hub" class="tiles" hidden></div>
+<div id="picks" class="tiles" hidden></div>
 <div id="grid"></div>
 <div id="empty">Nu am găsit nimic 🙈 Încearcă alt cuvânt.</div>
 
@@ -183,7 +180,7 @@ const CATS=[["toate","🌈 Toate"],["fav","⭐ Favorite"],["litere","🔤 Litere
 const COLORS=["#e53935","#fb8c00","#fdd835","#7cb342","#2e7d32","#00acc1","#1e88e5","#3949ab","#8e24aa","#ec407a","#8d6e63","#212121","#9e9e9e","#ffffff"];
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const $=id=>document.getElementById(id);
-let all=[],cat="toate",shown=[],cur=-1,color=COLORS[0],sel=new Set(),showModel=false;
+let all=[],cat="",shown=[],cur=-1,color=COLORS[0],sel=new Set(),showModel=false;
 try{sel=new Set(JSON.parse(localStorage.getItem("sel")||"[]"))}catch(e){}
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem("fav")||"[]"))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem("fav",JSON.stringify([...fav]))}catch(e){}};
@@ -194,7 +191,7 @@ $("mode").onchange=()=>{try{localStorage.setItem("mode",$("mode").value)}catch(e
 fetch("data/catalog.json").then(r=>r.json()).then(d=>{all=d.map(x=>({...x,hay:norm(x.title+" "+x.category+" "+x.tags),tw:norm(x.title).split(/[^a-z0-9]+/)}));render()});
 
 $("cats").innerHTML=CATS.map(([k,l])=>{const n=l.indexOf(" ");return`<button class="chip" data-k="${k}"><i>${l.slice(0,n)}</i> <span>${l.slice(n+1)}</span></button>`}).join("");
-const markCat=()=>document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.k===cat));
+const markCat=()=>document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.k===(cat||"toate")));
 markCat();
 $("cats").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.k;markCat();render()};
 $("q").oninput=render;
@@ -203,7 +200,7 @@ $("qclear").onclick=()=>{$("q").value="";render();scrollTo(0,0)};
 
 /* ---------- tabul "Caută" (doar pe telefon): butoane cu poze, copilul nu stie sa scrie ---------- */
 const PICKS=[["🐱","pisică"],["🐶","câine"],["🦁","leu"],["🐘","elefant"],["🦋","fluture"],["🐟","pește"],["🐰","iepure"],["🐮","vacă"],["🚗","mașină"],["🚂","tren"],["✈️","avion"],["🚀","rachetă"],["🚜","tractor"],["🦖","dinozaur"],["🤖","robot"],["👑","prințesă"],["🏰","castel"],["🌸","floare"],["🌈","curcubeu"],["🍓","căpșună"],["🎅","Moș"],["🎄","brad"],["⛄","zăpadă"],["❤️","inimă"]];
-$("picks").innerHTML=PICKS.map(([e,w])=>`<button type="button" data-w="${w}"><i>${e}</i>${w}</button>`).join("");
+$("picks").innerHTML=PICKS.map(([e,w])=>`<button type="button" class="tile" data-w="${w}"><i>${e}</i>${w}</button>`).join("");
 $("picks").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("q").value=b.dataset.w;render();scrollTo(0,0)};
 const phoneMq=matchMedia("(max-width:700px), (max-height:500px) and (pointer:coarse)");
 const searchTab=()=>phoneMq.matches&&location.hash==="#cauta";
@@ -215,29 +212,46 @@ function markTab(){
  document.querySelectorAll("#bottomNav a").forEach(a=>{if(a.dataset.k==="planse"||a.dataset.k==="cauta")a.classList.toggle("on",a.dataset.k===k)});
 }
 function openTab(){ // la schimbarea tabului: o luam de la capat
- closeViewer();setPrintMode(false);$("q").value="";cat="toate";markCat();markTab();render();scrollTo(0,0);
+ closeViewer();setPrintMode(false);$("q").value="";cat="";markCat();markTab();render();scrollTo(0,0);
 }
+/* pe telefon "Colorează" incepe cu categoriile, ca butoane mari (acelasi fel ca Jocuri si Caută);
+   fiecare se deschide cu "⬅ Înapoi" (merge si butonul inapoi al telefonului) */
+const catParts=k=>{const l=CATS.find(c=>c[0]===k)[1],n=l.indexOf(" ");return[l.slice(0,n),l.slice(n+1)]};
+$("hub").innerHTML='<a class="tile" href="poza.html"><i>📷</i>Poza ta</a>'+
+ [...CATS.slice(1),CATS[0]].map(([k])=>{const[e,n]=catParts(k);return`<button type="button" class="tile" data-k="${k}"><i>${e}</i>${n}</button>`}).join("");
+let hubY=0;
+$("hub").onclick=e=>{const b=e.target.closest("button");if(!b)return;hubY=scrollY;cat=b.dataset.k;history.pushState({c:cat},"");markCat();render();scrollTo(0,0)};
+function goHub(){if(!cat)return;cat="";setPrintMode(false);markCat();render();scrollTo(0,hubY)}
+$("up").onclick=()=>{if(history.state&&history.state.c)history.back();else goHub()};
 addEventListener("hashchange",openTab);
 phoneMq.addEventListener("change",()=>{markTab();render()});
-document.querySelector("#bottomNav").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&(a.dataset.k==="planse"||a.dataset.k==="cauta"))closeViewer()});
+document.querySelector("#bottomNav").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&(a.dataset.k==="planse"||a.dataset.k==="cauta"))closeViewer();
+ if(a&&a.dataset.k==="planse"&&location.hash==="#planse"){goHub();scrollTo(0,0)}});
 if(!phoneMq.matches)$("q").focus(); // pe telefon tastatura ar sari singura
 
 function render(){
- const words=norm($("q").value).split(/\s+/).filter(Boolean);
- shown=all.filter(x=>(cat==="toate"||(cat==="fav"?fav.has(x.id):x.category===cat))&&words.every(w=>x.hay.includes(w)));
+ // "cîine" = "câine"; iar un plural ("pisici") care nu gaseste nimic pierde ultimele litere
+ const words=norm($("q").value.replace(/(?<=\p{L})î(?=\p{L})/giu,"â")).split(/\s+/).filter(Boolean)
+  .map(w=>{while(w.length>4&&!all.some(x=>x.hay.includes(w)))w=w.slice(0,-1);return w});
+ shown=all.filter(x=>(!cat||cat==="toate"||(cat==="fav"?fav.has(x.id):x.category===cat))&&words.every(w=>x.hay.includes(w)));
  // la cautare, desenele cu cuvantul in titlu vin primele ("măr" = mărul, nu tot ce contine "mar")
  if(words.length){const rank=x=>words.reduce((n,w)=>n+(x.tw.includes(w)?0:x.tw.some(t=>t.startsWith(w))?1:2),["litere","scris","matematica","logica"].includes(x.category)?.5:0);shown.sort((a,b)=>rank(a)-rank(b))}
  const idle=searchTab()&&!words.length; // tabul Caută, inca fara cuvant: doar butoanele cu poze
  $("picks").hidden=!idle;$("qclear").hidden=!words.length;
- if(idle)shown=[];
+ const phone=phoneMq.matches,search=searchTab(),hub=phone&&!search&&!cat,sub=phone&&!search&&!!cat;
+ document.body.classList.toggle("hub",hub);
+ $("hub").hidden=!hub;$("up").hidden=!sub;
+ document.querySelector("h1").textContent=search?"🔍 Caută":sub?catParts(cat).join(" "):"🎨 Colorează";
+ $("empty").textContent=cat==="fav"&&!words.length?"Apasă ☆ pe un desen ca să-l pui aici ⭐":"Nu am găsit nimic 🙈 Încearcă alt cuvânt.";
+ if(idle||hub)shown=[];
  // "Poza ta" (poza.html) nu mai are buton in meniu: e primul card din Colorează
- const poza=!searchTab()&&!words.length&&cat==="toate"?'<a class="card pz" href="poza.html"><i>📷</i><b>Poza ta</b></a>':"";
+ const poza=!phone&&!words.length&&(!cat||cat==="toate")?'<a class="card pz" href="poza.html"><i>📷</i><b>Poza ta</b></a>':"";
  $("grid").innerHTML=poza+shown.map((x,i)=>`<div class="card${sel.has(x.id)?" sel":""}" data-i="${i}"><div class="ck" data-ck="1"></div><div class="fv${fav.has(x.id)?" on":""}" data-fv="1">${fav.has(x.id)?"⭐":"☆"}</div><img loading="lazy" src="data/${x.file}" alt=""><b>${x.title}</b></div>`).join("");
- $("empty").style.display=shown.length||idle?"none":"block";
+ $("empty").style.display=shown.length||idle||hub?"none":"block";
  updateTools();
 }
 function updateTools(){
- $("count").textContent=shown.length+" planșe · "+sel.size+" selectate";
+ $("count").textContent=shown.length+(shown.length===1?" planșă · ":" planșe · ")+sel.size+(sel.size===1?" selectată":" selectate");
  $("printsel").disabled=!sel.size;
  $("printsel").textContent="🖨 Printează selecția ("+sel.size+")";
  $("printall").disabled=!shown.length;
@@ -286,7 +300,11 @@ function closeViewer(){
  document.querySelectorAll(".card[data-i]").forEach(c=>c.classList.toggle("sel",sel.has(shown[+c.dataset.i].id)));
  updateTools();
 }
-addEventListener("popstate",e=>{if(!(e.state&&e.state.v))closeViewer()});
+addEventListener("popstate",e=>{
+ if(e.state&&e.state.v)return;
+ closeViewer();
+ if(!(e.state&&e.state.c)&&phoneMq.matches&&!searchTab())goHub();
+});
 $("more").onclick=()=>$("extra").classList.toggle("open");
 $("extra").addEventListener("click",()=>$("extra").classList.remove("open"));
 $("model").onclick=async()=>{

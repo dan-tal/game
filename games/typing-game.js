@@ -186,6 +186,8 @@
     state.misses = 0;
     targetEl.classList.toggle('big', it.big);
     targetEl.textContent = it.emoji ? it.emoji : (it.big ? it.chars[0] : '');
+    // randul de cifre apare doar cand e nevoie: tastele si semnul cerut au mai mult loc
+    keysEl.firstChild.style.display = it.chars.some(function (c) { return c >= '0' && c <= '9'; }) ? '' : 'none';
     slotsEl.innerHTML = '';
     var wordEl = null;   // literele unui cuvant raman impreuna cand propozitia se rupe pe randuri
     it.chars.forEach(function (ch) {

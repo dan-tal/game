@@ -28,7 +28,7 @@ var GamesCatalog = (function () {
   'use strict';
 
   var LIST = [
-    { key: 'academy',        global: 'AcademyGame',        emoji: '🎓', name: 'Academia Vesela',      skill: 'Învățare, nivel automat', minAge: 2, maxAge: 10, stars: 0, free: true,
+    { key: 'academy',        global: 'AcademyGame',        emoji: '🎓', name: 'Academia Veselă',      skill: 'Învățare, nivel automat', minAge: 2, maxAge: 10, stars: 0, free: true,
       sub: function () { var lv = Levels.info(); return lv.emoji + ' Nivel ' + lv.number; } },
     { key: 'typing',         global: 'TypingGame',         emoji: '⌨️', name: 'Academia Tastaturii',  skill: 'Litere, cifre și cuvinte la tastatură', minAge: 4, maxAge: 10, stars: 0, free: true,
       sub: 'Scrie la tastatură' },

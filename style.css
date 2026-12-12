@@ -1041,3 +1041,33 @@ canvas {
 #settingsSheet > *:active { background: #fff3c4; }
 #settingsSheet .ic { font-size: 26px; line-height: 1; }
 #settingsBtn.on { background: #fff3c4; }
+
+/* ---------- ecrane mici si tinte mai mari ---------- */
+/* continut mai inalt decat ecranul: se centreaza doar cand incape, altfel porneste de sus si se deruleaza */
+#screenAgeSelect, #screenSelect, #screenFarmSelect, #screenMazeSelect { justify-content: flex-start; overflow-y: auto; touch-action: pan-y; }
+#screenAgeSelect > :first-child, #screenSelect > :first-child, #screenFarmSelect > :first-child, #screenMazeSelect > :first-child { margin-top: auto; }
+#screenAgeSelect > :last-child, #screenSelect > :last-child, #screenFarmSelect > :last-child, #screenMazeSelect > :last-child { margin-bottom: auto; }
+#screenSelect, #screenFarmSelect, #screenMazeSelect { padding-top: 56px; } /* sub insigna cu stelute */
+#screenSelect > *, #screenFarmSelect > *, #screenMazeSelect > *, #screenAgeSelect > * { flex-shrink: 0; }
+/* titlul meniului ramane sus: insigna cu stelute nu mai acopera jocurile la derulare */
+.menuScreen { padding-top: 0; }
+.menuScreen h1 { position: sticky; top: 0; z-index: 3; flex-shrink: 0; align-self: stretch; margin: 0 0 6px; padding: 18px 0 10px; background: #fff3c4; }
+.colorRow .colorSwatch { width: clamp(48px, 7.5vw, 62px); height: clamp(48px, 7.5vw, 62px); }
+.snakeHint { white-space: normal; width: max-content; }
+@media (max-width: 360px), (max-height: 600px) {
+  #ageRow { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; padding: 0 8px; }
+  #ageRow .typeBtn { width: auto; min-height: 76px; }
+  #exerciseSlot.screen { padding-top: 52px; }
+  .exOptionsRow { gap: 6px; }
+  .exOptionBtn { width: 58px; height: 58px; font-size: 30px; }
+  .exOptionBtn.exOptionWide { min-width: 58px; }
+  .exOptionsRow .colorSwatch { width: 54px; height: 54px; }
+  .tkTarget.big { font-size: clamp(76px, 15vh, 110px); }
+  .menuScreen h1 { text-align: left; padding-left: 14px; } /* loc pentru insigna cu stelute, in dreapta */
+}
+/* Academia Tastaturii pe telefon: pe toata latimea, ca tastele (10 pe rand) sa fie cat mai mari */
+@media (max-width: 700px) {
+  .screen.typeScreen { position: fixed; inset: 0 0 var(--nav-h) 0; }
+  .typeScreen .tkRow { gap: 3px; padding: 0 3px; }
+  .typeScreen .tkRow .tkKey:not(.tkSpace) { flex: 1 1 0; max-width: 46px; height: clamp(46px, 8vh, 60px); }
+}

@@ -188,7 +188,7 @@
     var sum = Progress.summary();
     var nodes = [el('h2', { text: '📊 Ce a exersat' })];
     nodes.push(el('div', { class: 'admSummary' }, [
-      el('div', { class: 'admStat' }, [el('b', { text: sum.today.done + (sum.today.goal ? '/' + sum.today.goal : '') }), el('span', { text: 'exerciții azi' })]),
+      el('div', { class: 'admStat' }, [el('b', { text: sum.today.goal && sum.today.done >= sum.today.goal ? sum.today.done + ' ✓' : sum.today.done + (sum.today.goal ? '/' + sum.today.goal : '') }), el('span', { text: 'exerciții azi' })]),
       el('div', { class: 'admStat' }, [el('b', { text: '🔥 ' + sum.today.streak }), el('span', { text: 'zile la rând' })]),
       el('div', { class: 'admStat' }, [el('b', { text: String(sum.total) }), el('span', { text: 'exerciții în total' })])
     ]));
@@ -199,7 +199,7 @@
       sum.rows.forEach(function (r) {
         var cls = r.percent < 50 ? 'low' : r.percent < 80 ? 'mid' : '';
         nodes.push(el('div', { class: 'admSkill' }, [
-          el('div', { class: 'top' }, [el('span', { text: r.label }), el('span', { text: r.percent + '% · ' + r.tries + ' încercări' })]),
+          el('div', { class: 'top' }, [el('span', { text: r.label }), el('span', { text: r.percent + '% · ' + r.tries + (r.tries === 1 ? ' încercare' : ' încercări') })]),
           el('div', { class: 'admBar' }, [el('i', { class: cls, style: 'width:' + r.percent + '%' })])
         ]));
       });

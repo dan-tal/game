@@ -153,3 +153,7 @@ details summary.small { font-size: 15px; }
   max-width: 92vw; text-align: center;
 }
 .admToast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* tinte de cel putin 44px */
+.admSwitch { width: 64px; height: 44px; }
+.admSwitch i { top: 7px; bottom: 7px; left: 6px; right: 6px; }
