@@ -114,6 +114,45 @@ async function pair(port, game) {
   var end = await d2.next('match_end'); assert.strictEqual(end.winnerNum, 1); assert.strictEqual(end.points[1], 10); assert.strictEqual(end.points[2], 1);
   d1.close(); d2.close(); pass('scoreduel: pick, puncte la ambii, match_end');
 
+  // ---- feed: echipa; fiecare isi spune marimea, mancarea trece de la unul la altul
+  p = await pair(port, 'feed');
+  await p.a.next('pick'); await p.b.next('pick');
+  p.a.send({ type: 'level', value: 1 });
+  p.b.send({ type: 'level', value: 7 }); // marime inexistenta: ignorata
+  p.b.send({ type: 'level', value: 2 });
+  var fr = await p.a.next('round'); await p.b.next('round');
+  assert.strictEqual(fr.giver, 2, 'incepe cel mare');
+  var seen = {};
+  for (var fi = 1; fi <= fr.total; fi++) {
+    var giver = fr.giver === 1 ? p.a : p.b, eater = fr.giver === 1 ? p.b : p.a;
+    assert.strictEqual(fr.options.length, fr.giver === 1 ? 2 : 4);
+    assert.ok(fr.options.indexOf(fr.animal) !== -1);
+    if (fr.giver === 1) assert.strictEqual(fr.need, 1); else assert.ok(fr.need >= 1 && fr.need <= 4);
+    seen[fr.animal] = true;
+    eater.send({ type: 'eat' }); // nimic de mancat inca
+    eater.send({ type: 'give', food: fr.animal }); // nu e randul lui
+    giver.send({ type: 'give', food: 'nimic' });
+    for (var fk = 1; fk <= fr.need; fk++) {
+      giver.send({ type: 'give', food: fr.animal });
+      assert.strictEqual((await eater.next('piece')).sent, fk); await giver.next('piece');
+      eater.send({ type: 'eat' });
+      assert.strictEqual((await giver.next('bite')).eaten, fk); await eater.next('bite');
+    }
+    assert.strictEqual((await p.a.next('happy')).fed.length, fi); await p.b.next('happy');
+    if (fi < fr.total) {
+      var prevGiver = fr.giver;
+      fr = await p.a.next('round', 6000); await p.b.next('round', 6000);
+      assert.notStrictEqual(fr.giver, prevGiver, 'rolurile se schimba');
+    }
+    // limita de mesaje pe conexiune: testul joaca mult mai repede decat un copil
+    await new Promise(function (r) { setTimeout(r, 100); });
+  }
+  assert.ok(Object.keys(seen).length >= 6, 'animale prea repetitive: ' + Object.keys(seen));
+  await p.a.next('party', 6000); await p.b.next('party', 6000);
+  p.b.send({ type: 'again' });
+  var fr2 = await p.a.next('round'); assert.strictEqual(fr2.fed.length, 0);
+  p.a.close(); await p.b.next('opponent_left'); p.b.close(); pass('feed: 8 animale, roluri pe rand, petrecere, inca o data');
+
   // ---- erori
   var c = client(port); await c.open;
   c.send({ type: 'join', room: '0000' }); var e1 = await c.next('error'); assert.ok(e1.message);

@@ -964,6 +964,53 @@ canvas {
 .duelResultBadge { font-size: clamp(70px, 20vw, 120px); line-height: 1.1; }
 .duelResultScore { font-size: clamp(26px, 7vw, 40px) !important; font-weight: bold; }
 .menuTileRow .duelTile { border-color: #4fc3f7; background: #e1f5fe; }
+.menuTileRow .togetherTile { grid-column: 1 / -1; border-color: #66bb6a; background: #e8f5e9; }
+
+/* ---------- Hrănim animalele (doi copii mici, doua telefoane) ---------- */
+.feedZone { justify-content: flex-start; gap: 0; -webkit-user-select: none; user-select: none; }
+.feedPick, .feedPlay, .feedParty { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; flex: 1; width: 100%; max-width: 380px; min-height: 0; }
+.feedWhere { margin: 0; padding: 4px 14px; border-radius: 16px; background: rgba(255,255,255,0.92); color: #4e342e; font-weight: bold; font-size: clamp(17px, 4.6vw, 24px); text-align: center; }
+.feedWho {
+  display: flex; flex-direction: column; align-items: center; width: min(280px, 86%); padding: 10px;
+  border: 4px solid #ffb300; border-radius: 26px; background: #fff; color: #4e342e; font: inherit; font-weight: bold; font-size: clamp(20px, 5.5vw, 28px);
+}
+.feedWhoBig { border-color: #66bb6a; }
+.feedWho .emoji { font-size: clamp(48px, 15vw, 76px); line-height: 1.15; }
+.feedWho small { font-size: 0.7em; font-weight: normal; }
+.feedWho.selected { background: #e8f5e9; transform: scale(1.04); }
+.feedWho:disabled:not(.selected) { opacity: 0.4; }
+.feedRow { display: flex; gap: 3px; width: 100%; justify-content: center; }
+.feedSlot { flex: 1 1 0; max-width: 40px; height: clamp(30px, 9vw, 40px); border-radius: 50%; background: rgba(255,255,255,0.55); font-size: clamp(20px, 6vw, 28px); line-height: clamp(30px, 9vw, 40px); text-align: center; }
+.feedSlot.full { background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+.feedWish { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; min-height: 58px; padding: 4px 18px; border-radius: 30px; background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,0.15); }
+.feedWishFood { font-size: clamp(32px, 10vw, 46px); line-height: 1.2; white-space: nowrap; }
+.feedNum { font-size: clamp(38px, 12vw, 54px); color: #e65100; }
+.feedDots { display: flex; gap: 6px; }
+.feedDots i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #e65100; }
+.feedDots i.on { background: #e65100; }
+.feedAnimal { border: none; background: none; padding: 0; font-size: clamp(84px, min(32vw, 17vh), 150px); line-height: 1.15; font-family: inherit; }
+.giving .feedAnimal { font-size: clamp(64px, min(22vw, 11vh), 100px); }
+.feedAnimal.chomp { animation: feedChomp 0.4s; }
+.feedAnimal.happy { animation: feedHappy 0.6s ease-in-out infinite; }
+.feedChoices, .feedPlate { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+.feedChoices:empty, .feedPlate:empty { display: none; }
+.feedFood, .feedBite {
+  border: none; border-radius: 24px; background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,0.2); padding: 0; font-family: inherit;
+  width: clamp(92px, min(34vw, 15vh), 140px); height: clamp(84px, min(30vw, 13vh), 120px); font-size: clamp(48px, min(16vw, 8vh), 74px);
+}
+.feedFood:active, .feedBite:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.2); }
+.feedFood.shake { animation: shakeBtn 0.4s; }
+.feedChoices.sentAll { opacity: 0.35; pointer-events: none; }
+.feedPlate { min-height: clamp(84px, 13vh, 120px); }
+.feedBite { width: clamp(72px, 20vw, 96px); height: clamp(76px, 20vw, 96px); background: #fff8e1; animation: feedDrop 0.5s ease-out; }
+.feedBite:disabled { opacity: 0.5; }
+.feedFly { position: absolute; font-size: 60px; pointer-events: none; transform: translate(-50%, -50%); animation: feedFly 0.65s ease-in forwards; z-index: 8; }
+.feedFriends { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.feedFriend { font-size: clamp(52px, 16vw, 76px); animation: feedHappy 0.8s ease-in-out infinite; }
+@keyframes feedDrop { from { transform: translateY(-60vh); } to { transform: translateY(0); } }
+@keyframes feedFly { to { transform: translate(-50%, -70vh) scale(0.6); opacity: 0.2; } }
+@keyframes feedChomp { 30% { transform: scale(1.18); } 60% { transform: scale(0.92); } }
+@keyframes feedHappy { 50% { transform: translateY(-12px) rotate(6deg); } }
 
 /* ---------- Academia Tastaturii (games/typing-game.js) ---------- */
 .typeScreen { justify-content: flex-start; padding-top: clamp(58px, 9vh, 72px); background: #e0f7fa; border-color: #26c6da; gap: 8px; }

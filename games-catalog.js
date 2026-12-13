@@ -21,6 +21,7 @@
 //   online    — jocul foloseste serverul de camere (OnlineRoom); `roomGame` e
 //               cheia lui in server/games/ si in linkurile ?room=COD&game=<roomGame>.
 //               Jocul trebuie sa aiba si activateAsJoiner(cod).
+//   together  — joc de echipa (fara castigator), pentru cei mici: primul in "În doi"
 //   players   — 2 = joc in doi pe ACELASI telefon (ecran impartit); online = in doi pe telefoane diferite
 //   needsVoice — jocul se joaca doar dupa auz (tinta e rostita, nu aratata): cand
 //               sunetul e oprit din setari, jocul dispare din meniu
@@ -46,6 +47,8 @@ var GamesCatalog = (function () {
     { key: 'car',            global: 'CarGame',            emoji: '🚗', name: 'Mașina Veselă',        skill: 'Coordonare',          minAge: 3,  maxAge: 9,  stars: 15 },
     { key: 'train',          global: 'TrainGame',          emoji: '🚂', name: 'Trenul Vesel',         skill: 'Coordonare',          minAge: 3,  maxAge: 8,  stars: 15 },
     { key: 'snake',          global: 'SnakeGame',          emoji: '🐍', name: 'Șarpele Vesel',        skill: 'Coordonare',          minAge: 3,  maxAge: 10, stars: 10, noVoice: true },
+    { key: 'feed',           global: 'FeedGame',           emoji: '🥕', name: 'Hrănim animalele',     skill: 'Echipă, numărat, animale', minAge: 2, maxAge: 8, stars: 0, free: true, online: true, roomGame: 'feed', together: true,
+      sub: '🤝 împreună, pe 2 telefoane' },
     { key: 'animalrace',     global: 'AnimalRaceOnlineGame', emoji: '🏁', name: 'Cursa Prietenilor',  skill: 'Animale, culori și forme, în doi', minAge: 4, maxAge: 7, stars: 10, online: true, roomGame: 'animalrace' },
     { key: 'simon', logic: true,          global: 'SimonGame',          emoji: '🔁', name: 'Repetă Șirul',         skill: 'Memorie',             minAge: 4,  maxAge: 9,  stars: 15 },
     { key: 'boat',           global: 'BoatGame',           emoji: '⛵', name: 'Vaporul Curajos',      skill: 'Coordonare',          minAge: 4,  maxAge: 9,  stars: 20 },

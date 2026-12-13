@@ -228,11 +228,16 @@
     }
 
     if (duo) {
-      // duelul pe orice joc: prima dala
+      // jocul de echipa pentru cei mici: primul, pe tot randul
+      games.filter(function (g) { return g.together; }).forEach(function (g) {
+        addGame(g);
+        tileRowEl.lastChild.classList.add('togetherTile');
+      });
+      // apoi duelul pe orice joc
       var duelTile = makeTile(GamesCatalog.DUEL);
       duelTile.classList.add('duelTile');
       tileRowEl.appendChild(duelTile);
-      games.filter(isDuo).forEach(addGame);
+      games.filter(function (g) { return isDuo(g) && !g.together; }).forEach(addGame);
     } else {
       var solo = games.filter(function (g) { return !isDuo(g); });
       addTitle('🧩 Logică și puzzle');

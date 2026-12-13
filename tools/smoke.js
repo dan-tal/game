@@ -262,6 +262,33 @@ function findChrome() {
       await p2.close();
     });
 
+    await check('online: Hranim animalele (link, cel mic + cel mare)', async function (p1, errors) {
+      var p2 = await second(errors);
+      await p1.goto(base + '/index.html'); await p1.waitForSelector('#menuTileRow .typeBtn');
+      await p1.click('#duoBtn');
+      await p1.click('[data-game=feed]');
+      await p1.click(LOBBY + ':text("Pornesc un joc nou")');
+      await p1.waitForSelector(LOBBY + '.duelOnlineLinkInput', { state: 'visible' });
+      var link = await p1.inputValue(LOBBY + '.duelOnlineLinkInput');
+      await p2.goto(link.replace(/^https?:\/\/[^/]+/, base));
+      await p1.click('.feedZone [data-level="1"]');
+      await p2.click('.feedZone [data-level="2"]');
+      // incepe cel mare (p2) si da mancare; p1 primeste
+      await p2.waitForSelector('.feedFood', { timeout: 5000 });
+      await p1.waitForSelector('.feedAnimal', { state: 'visible' });
+      var emoji = await p1.textContent('.feedAnimal');
+      var key = await p2.evaluate(function (e) { return Object.keys(FeedGameConfig.ANIMALS).filter(function (k) { return FeedGameConfig.ANIMALS[k].emoji === e; })[0]; }, emoji);
+      var need = Number(await p2.textContent('.feedNum'));
+      for (var i = 0; i < need; i++) { await p2.click('.feedFood[data-food="' + key + '"]'); await p2.waitForTimeout(520); }
+      await p1.waitForFunction(function (n) { return document.querySelectorAll('.feedBite').length === n; }, need, { timeout: 4000 });
+      for (var j = 0; j < need; j++) { await p1.click('.feedBite:not([disabled])'); await p1.waitForTimeout(520); }
+      await p2.waitForFunction(function () { return document.querySelectorAll('.feedSlot.full').length === 1; }, null, { timeout: 4000 });
+      // runda 2: rolurile se schimba, cel mic alege din doua
+      await p1.waitForFunction(function () { return document.querySelectorAll('.feedFood').length === 2; }, null, { timeout: 6000 });
+      await p2.close();
+      await p1.waitForSelector(LOBBY.trim(), { timeout: 5000 });
+    });
+
     await check('online: Duel Online (link ?room=COD&game=mathduel)', async function (p1, errors) {
       var p2 = await second(errors);
       await p1.goto(base + '/index.html'); await p1.waitForSelector('#menuTileRow .typeBtn');

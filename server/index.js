@@ -20,7 +20,8 @@ var PORT = process.env.PORT || 8080;
 var PLUGINS = {
   mathduel: require('./games/mathduel'),
   animalrace: require('./games/animalrace'),
-  scoreduel: require('./games/scoreduel')
+  scoreduel: require('./games/scoreduel'),
+  feed: require('./games/feed')
 };
 
 function send(ws, msg) {

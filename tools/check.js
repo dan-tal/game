@@ -64,6 +64,16 @@ list.forEach(function (g) {
   }
 });
 
+// "Hrănim animalele": animalele serverului au imagine si vorbe in config
+var feedServer = require(path.join(ROOT, 'server/games/feed.js'));
+var feedCfg = {};
+vm.createContext(feedCfg);
+vm.runInContext(read('games/feed-game.config.js') + '\nthis.cfg = FeedGameConfig;', feedCfg);
+feedServer.ANIMALS.forEach(function (k) {
+  var a = feedCfg.cfg.ANIMALS[k];
+  if (!a || !a.emoji || !a.food || !a.many || a.many.length !== 4) bad('feed: animalul "' + k + '" e incomplet in games/feed-game.config.js');
+});
+
 // jocul-mod "Duel cu prietenul" (nu e in LIST, dar are plugin pe server)
 if (!fs.existsSync(path.join(ROOT, 'server/games/scoreduel.js'))) bad('lipseste server/games/scoreduel.js');
 if (allCode.indexOf('activateAsJoiner') === -1 || !/return \{[\s\S]*activateAsJoiner/.test(read('games/duel-mode.js'))) bad('DuelMode nu are activateAsJoiner');
