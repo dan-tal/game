@@ -14,6 +14,7 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 h1{flex:1;margin:0;text-align:center}
 #list{flex:1;min-height:0;overflow:auto;touch-action:pan-y}
 #cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cats .tile{min-height:0}
 #glyphs{grid-template-columns:repeat(4,minmax(0,1fr))}
 #glyphs .tile{min-height:76px;justify-content:center;font-size:36px}
 #glyphs .tile small{font-size:14px;line-height:1}
@@ -47,6 +48,8 @@ h1{flex:1;margin:0;text-align:center}
   <button type="button" class="tile" data-c="cifre"><i>1️⃣</i>Cifre<small></small></button>
   <button type="button" class="tile" data-c="litere"><i>🔠</i>Litere mari<small></small></button>
   <button type="button" class="tile" data-c="mici"><i>🔡</i>Litere mici<small></small></button>
+  <button type="button" class="tile" data-c="manamari"><i>🖋️</i>De mână, mari<small></small></button>
+  <button type="button" class="tile" data-c="manamici"><i>✍️</i>De mână, mici<small></small></button>
  </div>
  <div id="glyphs" class="tiles" hidden></div>
 </div>
@@ -66,6 +69,7 @@ h1{flex:1;margin:0;text-align:center}
 <script src="../admin.js"></script>
 <script src="../credits.js"></script>
 <script src="../playtime.js"></script>
+<script src="scrie-mana.js"></script>
 <script src="scrie.js"></script>
 </body>
 </html>
