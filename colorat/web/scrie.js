@@ -90,6 +90,52 @@
     'Z': fit([line([22, 15], [78, 15], [22, 125], [78, 125])])
   };
 
+  // literele mici de tipar, direct in cutie: varful literelor inalte la 22, corpul intre
+  // 62 si 112 (liniile de caiet), coada pana la 145
+  var vline = function (x, from, to) { return line([x, from], [x, to]); };
+  var bowl = function (cx) { return arc(cx, 87, 24, 25, -35, -395); };     // a, d, g, q
+  var belly = function (cx) { return arc(cx, 87, 24, 25, 180, 540); };     // b, p
+  var arch = function (x1, x2, y, ry) { return join(arc((x1 + x2) / 2, y, (x2 - x1) / 2, ry, 180, 360), line([x2, 112])); };
+  var sa = [bowl(46), vline(70, 62, 112)];
+  var sm = [join(arc(50, 74.5, 20, 12.5, -30, -270), arc(50, 99.5, 20, 12.5, -90, 150))];
+  var tm = [join(vline(46, 32, 98), arc(60, 98, 14, 14, 180, 90)), line([30, 62], [66, 62])];
+  var tittle = function (x) { return line([x, 38], [x, 40]); };
+  var breveMic = curve([29, 30], [46, 48], [63, 30]);
+  var commaMic = line([53, 132], [47, 144]);
+  var SMALL = {
+    'a': sa,
+    'ă': sa.concat([breveMic]),
+    'â': sa.concat([line([31, 40], [46, 26], [61, 40])]),
+    'b': [vline(28, 22, 112), belly(52)],
+    'c': [arc(52, 87, 25, 25, -45, -315)],
+    'd': [bowl(46), vline(70, 22, 112)],
+    'e': [join(line([26, 87], [74, 87]), arc(50, 87, 24, 25, 0, -315))],
+    'f': [join(arc(56, 40, 18, 18, -30, -180), line([38, 112])), line([22, 64], [62, 64])],
+    'g': [bowl(46), join(vline(70, 62, 130), arc(50, 130, 20, 15, 0, 150))],
+    'h': [vline(28, 22, 112), arch(28, 72, 87, 25)],
+    'i': [vline(50, 62, 112), tittle(50)],
+    'î': [vline(50, 62, 112), line([35, 40], [50, 26], [65, 40])],
+    'j': [join(vline(58, 62, 130), arc(40, 130, 18, 15, 0, 150)), tittle(58)],
+    'k': [vline(30, 22, 112), line([68, 62], [32, 90]), line([45, 81], [72, 112])],
+    'l': [vline(50, 22, 112)],
+    'm': [vline(16, 62, 112), arch(16, 50, 80, 18), arch(50, 84, 80, 18)],
+    'n': [vline(28, 62, 112), arch(28, 72, 84, 22)],
+    'o': [arc(50, 87, 25, 25, -90, -450)],
+    'p': [vline(28, 62, 145), belly(52)],
+    'q': [bowl(46), vline(70, 62, 145)],
+    'r': [vline(34, 62, 112), arc(56, 84, 22, 22, 180, 305)],
+    's': sm,
+    'ș': sm.concat([commaMic]),
+    't': tm,
+    'ț': tm.concat([commaMic]),
+    'u': [join(line([28, 62]), arc(49, 91, 21, 21, 180, 0), line([70, 62])), vline(70, 62, 112)],
+    'v': [line([26, 62], [50, 112], [74, 62])],
+    'w': [line([14, 62], [32, 112], [50, 70], [68, 112], [86, 62])],
+    'x': [line([28, 62], [72, 112]), line([72, 62], [28, 112])],
+    'y': [line([28, 62], [50, 112]), line([72, 62], [38, 145])],
+    'z': [line([28, 62], [72, 62], [28, 112], [72, 112])]
+  };
+
   var wave = [];
   for (var i = 0; i <= 48; i++) wave.push([10 + i * 80 / 48, 80 - 22 * Math.sin(i / 48 * Math.PI * 4)]);
   var spiral = [];
@@ -112,7 +158,8 @@
   var SETS = {
     linii: { title: '〰️ Linii', data: LINES, keys: Object.keys(LINES), name: function (k) { return k; } },
     cifre: { title: '1️⃣ Cifre', data: DIGITS, keys: '0123456789'.split(''), name: function (k) { return 'Cifra ' + k; } },
-    litere: { title: '🔤 Litere', data: LETTERS, keys: 'AĂÂBCDEFGHIÎJKLMNOPQRSȘTȚUVWXYZ'.split(''), name: function (k) { return 'Litera ' + k; } }
+    litere: { title: '🔠 Litere mari', data: LETTERS, keys: 'AĂÂBCDEFGHIÎJKLMNOPQRSȘTȚUVWXYZ'.split(''), name: function (k) { return 'Litera ' + k; } },
+    mici: { title: '🔡 Litere mici', data: SMALL, keys: 'aăâbcdefghiîjklmnopqrsștțuvwxyz'.split(''), name: function (k) { return 'Litera mică ' + k; } }
   };
 
   // puncte dese, la distanță egală, de-a lungul trăsăturii: pe ele trebuie să treacă degetul
@@ -149,9 +196,11 @@
 
   function tileFor(k) {
     var star = done[set.id + k] ? '<small>⭐</small>' : '';
-    if (set.id !== 'linii') return k + star;
+    if (set.id !== 'linii' && set.id !== 'mici') return k + star;
     var d = set.data[k].map(function (s) { return 'M' + s.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }).join('');
-    return '<svg viewBox="0 10 100 140" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#ff6f00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' + k + star;
+    var small = set.id === 'mici';
+    return '<svg viewBox="' + (small ? '0 14 100 140' : '0 10 100 140') + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + (small ? '#4e342e' : '#ff6f00') +
+      '" stroke-width="' + (small ? 10 : 7) + '" stroke-linecap="round" stroke-linejoin="round"/></svg>' + (small ? '' : k) + star;
   }
 
   function render() {
@@ -169,7 +218,7 @@
     } else if (view === 'glyphs') {
       $('title').textContent = set.title;
       $('glyphs').classList.toggle('lines', set.id === 'linii');
-      $('glyphs').innerHTML = set.keys.map(function (k, n) { return '<button type="button" class="tile" data-n="' + n + '">' + tileFor(k) + '</button>'; }).join('');
+      $('glyphs').innerHTML = set.keys.map(function (k, n) { return '<button type="button" class="tile" data-n="' + n + '" aria-label="' + set.name(k) + '">' + tileFor(k) + '</button>'; }).join('');
     } else {
       $('title').textContent = set.name(set.keys[index]);
     }
@@ -240,6 +289,12 @@
   function draw() {
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (set.id === 'mici') { // liniile de caiet
+      ctx.lineWidth = 1.2 * scale; ctx.strokeStyle = '#b3dcff'; ctx.setLineDash([]);
+      [62, 112].forEach(function (y) {
+        ctx.beginPath(); ctx.moveTo(0, oy + y * scale); ctx.lineTo(cv.width, oy + y * scale); ctx.stroke();
+      });
+    }
     // conturul: bandă închisă la culoare, apoi interiorul alb peste
     strokes.forEach(function (s) { paint(s, 19, '#8d7b6a'); });
     strokes.forEach(function (s) { paint(s, 15.5, '#fff'); });
@@ -250,7 +305,7 @@
     ink.forEach(function (s) { paint(s.length > 1 ? s : [s[0], s[0]], 6, '#1e63d6'); });
     if (!complete && strokes[current]) {
       var s = strokes[current], from = s[Math.min(reached, s.length - 1)];
-      if (reached === 0) { arrow(s); dot(s[0], 6.5, '#2e9e55', String(current + 1)); }
+      if (reached === 0) { if (s.length > 2) arrow(s); dot(s[0], 6.5, '#2e9e55', String(current + 1)); }
       else dot(from, 3.5, '#2e9e55');
     }
     if (demo) dot(demo, 7, 'rgba(255,111,0,0.9)');
