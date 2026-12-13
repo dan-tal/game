@@ -125,7 +125,7 @@ button{color:var(--ink)}
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
-<body>
+<body data-idle="body.hub:not(:has(#viewer.open))">
 <header>
  <button id="up" class="nav-btn" type="button" hidden>⬅ Înapoi</button>
  <h1>🎨 Colorează</h1>
@@ -177,6 +177,8 @@ button{color:var(--ink)}
 <script src="../config.js"></script>
 <script src="../admin.js"></script>
 <script src="../playtime.js"></script>
+<script src="../version.js"></script>
+<script src="../update.js"></script>
 
 <script>
 const CATS=[["toate","🌈 Toate"],["fav","⭐ Favorite"],["litere","🔤 Litere"],["cifre","🔢 Cifre"],["animale","🐾 Animale"],["povesti","📖 Povești"],["fructe","🍎 Fructe și legume"],["vehicule","🚗 Vehicule"],["natura","🌳 Natură"],["craciun","🎄 Crăciun"],["iarna","❄️ Iarnă"],["forme","🔺 Forme"],["roboti","🤖 Roboți"],["dinozauri","🦖 Dinozauri"],["mandale","🌀 Mandale (7+)"],["scris","✏️ Scris de mână (7+)"],["matematica","➕ Matematică"],["logica","🧩 Săgeți și logică"]];

@@ -89,3 +89,7 @@ cd server && npm install && node index.js   # doar pentru Duel Online (port 8080
 `node tools/build.js` produce `dist/` (cu terser instalat: JS minificat): cele ~70 de scripturi devin `index.<hash>.js`, stilurile `style.<hash>.css`, iar `version.js` rămâne separat. Hash-ul din nume înseamnă cache pe un an (`immutable`, vezi `nginx.conf.template`) și zero cereri de revalidare la deschidere; `index.html` e mereu proaspăt și trimite la numele noi. Service worker-ul ia pachetele cu hash direct din cache. Sursele rămân neschimbate (fără pași de build la dezvoltare).
 
 `./deploy.sh` rulează `tools/check.js`, construiește `dist/`, apoi construiește și împinge imaginile Docker `dan4kl/game` (nginx + `dist/`) și `dan4kl/game-ws`; pe server Watchtower le trage automat (`docker-compose.yml`). Scriptul scrie versiunea în `version.js` și `nginx.conf` — se comit după deploy ("deploy auto"). `sw.js` citește `version.js`, deci fiecare deploy instalează un service worker nou.
+
+## Actualizarea pe telefon
+
+`update.js` compară versiunea paginii cu `version.js` de pe server (la deschidere, la revenirea în aplicație și la 5 minute) și reîncarcă singur, dar doar din ecranele de meniu. O pagină nouă trebuie să încarce `version.js` și `update.js` și să aibă `<body data-idle="...">` cu selectorul ecranului ei de meniu.

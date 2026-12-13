@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body data-idle="#screenMenu.show, #screenAgeSelect.show">
 <noscript><p style="padding:24px;font:20px sans-serif;text-align:center">Arcade Vesel are nevoie de JavaScript ca să meargă. 🎮</p></noscript>
 <button id="debugToggle">🐞 debug</button>
 <div id="debugPanel"></div>
@@ -164,6 +164,7 @@
 <script src="version.js"></script>
 <script src="gate.js"></script>
 <script src="shell.js"></script>
+<script src="update.js"></script>
 <script>document.getElementById('appFooter').textContent = 'v' + (window.APP_VERSION || 'dev');</script>
 </body>
 </html>
