@@ -145,7 +145,7 @@ function warn(){
 setTimeout(()=>{loadVoices();$("vstat").textContent=vinfo()},400);
 fetch("data/catalog.json").then(r=>r.json()).then(d=>{all=d.filter(x=>x.learn);cat="toate";buildCats();info()});
 function buildCats(){
- $("hub").innerHTML=[...CATS.slice(1),CATS[0]].map(([k,l])=>{
+ $("hub").innerHTML='<a class="tile" href="scrie.html"><i>✏️</i>Scriu cu degetul</a>'+[...CATS.slice(1),CATS[0]].map(([k,l])=>{
   const n=l.indexOf(" "),p=all.filter(x=>k==="toate"||x.category===k),got=p.filter(x=>learned.has(x.id)).length;
   return`<button type="button" class="tile" data-k="${k}"><i>${l.slice(0,n)}</i>${l.slice(n+1)}<small>${got}/${p.length} ⭐</small></button>`}).join("");
 }

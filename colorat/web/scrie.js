@@ -1,0 +1,372 @@
+// scrie.js — "Scriu cu degetul": copilul trece cu degetul prin conturul unei linii, cifre sau
+// litere, ca și cu pixul. Fiecare semn e o listă de trăsături (in ordinea în care se scriu),
+// iar o trăsătură e un șir de puncte într-o cutie de 100 x 150.
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- forme de bază ----------
+  function line() { return Array.prototype.slice.call(arguments); }
+  // arc de elipsă; unghiuri în grade, 0 = dreapta, 90 = jos; de la a0 spre a1
+  function arc(cx, cy, rx, ry, a0, a1) {
+    var out = [], n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 10));
+    for (var i = 0; i <= n; i++) {
+      var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      out.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+    }
+    return out;
+  }
+  function curve(p0, p1, p2) {
+    var out = [];
+    for (var i = 0; i <= 16; i++) {
+      var t = i / 16, u = 1 - t;
+      out.push([u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]);
+    }
+    return out;
+  }
+  function join() { return Array.prototype.concat.apply([], arguments); }
+
+  // cifrele și literele sunt desenate între y=15 și y=125, apoi strânse între top și bottom;
+  // literele cu semne se strâng mai tare, ca semnul (căciulă, virguliță) să nu se lipească
+  function fit(strokes, top, bottom) {
+    top = top || 30; bottom = bottom || 130;
+    return strokes.map(function (s) { return s.map(function (p) { return [p[0], top + (p[1] - 15) * (bottom - top) / 110]; }); });
+  }
+
+  var down = function (x) { return line([x, 15], [x, 125]); };
+  var oval = function () { return arc(50, 70, 33, 55, -90, -450); };
+
+  var DIGITS = {
+    '0': [oval()],
+    '1': [line([30, 45], [56, 15], [56, 125])],
+    '2': [join(arc(50, 43, 27, 28, -160, 20), line([23, 125], [80, 125]))],
+    '3': [join(arc(47, 42, 26, 27, -150, 90), arc(47, 97, 30, 28, -90, 150))],
+    '4': [line([60, 15], [18, 90], [84, 90]), line([64, 50], [64, 125])],
+    '5': [join(line([33, 15], [28, 65]), arc(48, 91, 32, 34, -130, 150)), line([33, 15], [76, 15])],
+    '6': [join(curve([70, 18], [24, 36], [22, 94]), arc(50, 94, 28, 31, 180, -180))],
+    '7': [line([22, 15], [78, 15], [40, 125]), line([34, 70], [72, 70])],
+    '8': [join(arc(50, 42, 24, 27, -90, -270), arc(50, 97, 28, 28, -90, 270), arc(50, 42, 24, 27, 90, -90))],
+    '9': [join(arc(49, 45, 27, 30, 0, -360), line([76, 45], [76, 92]), curve([76, 92], [73, 127], [34, 123]))]
+  };
+
+  var P = [down(28), join(line([28, 15], [50, 15]), arc(50, 43, 26, 28, -90, 90), line([28, 71]))];
+  var S = [join(arc(50, 43, 26, 28, -35, -270), arc(50, 98, 27, 27, -90, 150))];
+  var T = [line([20, 15], [80, 15]), down(50)];
+  var A = [line([50, 15], [20, 125]), line([50, 15], [80, 125]), line([31, 85], [69, 85])];
+  var breve = curve([33, 10], [50, 32], [67, 10]);
+  var hat = line([35, 24], [50, 11], [65, 24]);
+  var comma = line([52, 136], [46, 146]);
+  var above = function (base, extra) { return fit(base, 42, 130).concat([extra]); };
+  var below = function (base, extra) { return fit(base, 30, 114).concat([extra]); };
+
+  var LETTERS = {
+    'A': fit(A), 'Ă': above(A, breve), 'Â': above(A, hat),
+    'B': fit([down(28), join(line([28, 15], [50, 15]), arc(50, 41, 24, 26, -90, 90), line([28, 67])),
+      join(line([28, 67], [52, 67]), arc(52, 96, 27, 29, -90, 90), line([28, 125]))]),
+    'C': fit([arc(55, 70, 34, 55, -40, -320)]),
+    'D': fit([down(28), join(line([28, 15], [42, 15]), arc(42, 70, 38, 55, -90, 90), line([28, 125]))]),
+    'E': fit([down(28), line([28, 15], [76, 15]), line([28, 70], [68, 70]), line([28, 125], [76, 125])]),
+    'F': fit([down(28), line([28, 15], [76, 15]), line([28, 70], [66, 70])]),
+    'G': fit([join(arc(52, 70, 34, 55, -40, -360), line([56, 70]))]),
+    'H': fit([down(26), down(74), line([26, 70], [74, 70])]),
+    'I': fit([down(50)]),
+    'Î': above([down(50)], hat),
+    'J': fit([join(line([66, 15], [66, 95]), arc(46, 95, 20, 30, 0, 150))]),
+    'K': fit([down(30), line([76, 15], [30, 76]), line([46, 62], [78, 125])]),
+    'L': fit([line([32, 15], [32, 125], [78, 125])]),
+    'M': fit([down(18), line([18, 15], [50, 80], [82, 15]), down(82)]),
+    'N': fit([down(24), line([24, 15], [76, 125]), down(76)]),
+    'O': fit([oval()]),
+    'P': fit(P),
+    'Q': fit([oval(), line([58, 98], [86, 128])]),
+    'R': fit(P.concat([line([48, 71], [78, 125])])),
+    'S': fit(S), 'Ș': below(S, comma),
+    'T': fit(T), 'Ț': below(T, comma),
+    'U': fit([join(line([24, 15]), arc(50, 93, 26, 32, 180, 0), line([76, 15]))]),
+    'V': fit([line([20, 15], [50, 125], [80, 15])]),
+    'W': fit([line([10, 15], [30, 125], [50, 45], [70, 125], [90, 15])]),
+    'X': fit([line([22, 15], [78, 125]), line([78, 15], [22, 125])]),
+    'Y': fit([line([22, 15], [50, 70]), line([78, 15], [50, 70], [50, 125])]),
+    'Z': fit([line([22, 15], [78, 15], [22, 125], [78, 125])])
+  };
+
+  var wave = [];
+  for (var i = 0; i <= 48; i++) wave.push([10 + i * 80 / 48, 80 - 22 * Math.sin(i / 48 * Math.PI * 4)]);
+  var spiral = [];
+  for (var j = 0; j <= 80; j++) {
+    var a = j / 80 * Math.PI * 3, r = 10 + 34 * j / 80;
+    spiral.push([50 + r * Math.cos(a), 80 + r * Math.sin(a)]);
+  }
+  var LINES = {
+    'Culcată': [line([10, 80], [90, 80])],
+    'În picioare': [line([50, 30], [50, 130])],
+    'Aplecată': [line([18, 125], [82, 35])],
+    'Zigzag': [line([10, 105], [30, 55], [50, 105], [70, 55], [90, 105])],
+    'Valuri': [wave],
+    'Cerc': [arc(50, 80, 38, 38, -90, -450)],
+    'Pătrat': [line([18, 48], [18, 112], [82, 112], [82, 48], [18, 48])],
+    'Triunghi': [line([50, 40], [14, 118], [86, 118], [50, 40])],
+    'Melc': [spiral]
+  };
+
+  var SETS = {
+    linii: { title: '〰️ Linii', data: LINES, keys: Object.keys(LINES), name: function (k) { return k; } },
+    cifre: { title: '1️⃣ Cifre', data: DIGITS, keys: '0123456789'.split(''), name: function (k) { return 'Cifra ' + k; } },
+    litere: { title: '🔤 Litere', data: LETTERS, keys: 'AĂÂBCDEFGHIÎJKLMNOPQRSȘTȚUVWXYZ'.split(''), name: function (k) { return 'Litera ' + k; } }
+  };
+
+  // puncte dese, la distanță egală, de-a lungul trăsăturii: pe ele trebuie să treacă degetul
+  function resample(stroke, step) {
+    var out = [stroke[0]];
+    for (var i = 1; i < stroke.length; i++) {
+      var a = stroke[i - 1], b = stroke[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / step));
+      for (var k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+    }
+    return out;
+  }
+
+  // ---------- ce a scris deja ----------
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem('scrie') || '{}'); } catch (e) { done = {}; }
+  function save() { try { localStorage.setItem('scrie', JSON.stringify(done)); } catch (e) { /* ignora */ } }
+  Credits.init(null);
+
+  // ---------- voce (respectă butonul de sunet din aplicație) ----------
+  function speak(text) {
+    var muted = false;
+    try { muted = localStorage.getItem('arcadeMuted') === '1'; } catch (e) { /* ignora */ }
+    if (muted || !window.speechSynthesis || document.body.classList.contains('playtime-locked')) return;
+    try {
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ro-RO'; u.rate = 0.8;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* fara voce */ }
+  }
+
+  // ---------- ecranele: categorii -> semne -> scris ----------
+  var set = null, index = 0, view = 'cats';
+
+  function tileFor(k) {
+    var star = done[set.id + k] ? '<small>⭐</small>' : '';
+    if (set.id !== 'linii') return k + star;
+    var d = set.data[k].map(function (s) { return 'M' + s.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }).join('');
+    return '<svg viewBox="0 10 100 140" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#ff6f00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' + k + star;
+  }
+
+  function render() {
+    $('list').hidden = view === 'trace';
+    $('trace').hidden = view !== 'trace';
+    $('cats').hidden = view !== 'cats';
+    $('glyphs').hidden = view !== 'glyphs';
+    if (view === 'cats') {
+      $('title').textContent = '✏️ Scriu';
+      Array.prototype.forEach.call($('cats').children, function (b) {
+        var s = SETS[b.dataset.c];
+        var n = s.keys.filter(function (k) { return done[b.dataset.c + k]; }).length;
+        b.querySelector('small').textContent = n + '/' + s.keys.length + ' ⭐';
+      });
+    } else if (view === 'glyphs') {
+      $('title').textContent = set.title;
+      $('glyphs').classList.toggle('lines', set.id === 'linii');
+      $('glyphs').innerHTML = set.keys.map(function (k, n) { return '<button type="button" class="tile" data-n="' + n + '">' + tileFor(k) + '</button>'; }).join('');
+    } else {
+      $('title').textContent = set.name(set.keys[index]);
+    }
+  }
+
+  function open(next) { view = next; history.pushState({ s: next, c: set && set.id, n: index }, ''); render(); }
+  $('cats').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    set = SETS[b.dataset.c]; set.id = b.dataset.c; open('glyphs');
+  };
+  $('glyphs').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    index = +b.dataset.n; open('trace'); start();
+  };
+  $('up').onclick = function () { if (view === 'cats') location.href = 'invata.html'; else history.back(); };
+  window.addEventListener('popstate', function (e) {
+    stop();
+    var st = e.state;
+    view = st ? st.s : 'cats';
+    if (st && st.c) { set = SETS[st.c]; set.id = st.c; index = st.n; }
+    render();
+    if (view === 'trace') start();
+  });
+
+  // ---------- scrisul ----------
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var scale = 1, ox = 0, oy = 0;
+  var strokes = [], current = 0, reached = 0, ink = [], drawing = false, last = null, complete = false;
+  var demo = null, nextTimer = null;
+  var TOL = 12; // cât de aproape de linie trebuie să fie degetul (în unități din cutia de 100 lățime)
+
+  function layout() {
+    var r = $('paper').getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    scale = Math.min(cv.width / 112, cv.height / 162);
+    ox = (cv.width - 100 * scale) / 2;
+    oy = (cv.height - 150 * scale) / 2 - 3 * scale; // cutia e 0..150
+    draw();
+  }
+
+  function path(pts) {
+    ctx.beginPath();
+    pts.forEach(function (p, i) { ctx[i ? 'lineTo' : 'moveTo'](ox + p[0] * scale, oy + p[1] * scale); });
+  }
+  function paint(pts, width, color, dash) {
+    ctx.lineWidth = width * scale; ctx.strokeStyle = color; ctx.setLineDash(dash ? [2 * scale, 4 * scale] : []);
+    path(pts); ctx.stroke();
+  }
+  function dot(p, radius, color, label) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(ox + p[0] * scale, oy + p[1] * scale, radius * scale, 0, Math.PI * 2); ctx.fill();
+    if (!label) return;
+    ctx.fillStyle = '#fff'; ctx.font = 'bold ' + radius * 1.3 * scale + 'px Verdana,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, ox + p[0] * scale, oy + p[1] * scale + 0.4 * scale);
+  }
+  function arrow(pts) {
+    var i = Math.min(pts.length - 1, 3), a = pts[0], b = pts[i], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    var x = ox + (a[0] + 11 * Math.cos(ang)) * scale, y = oy + (a[1] + 11 * Math.sin(ang)) * scale;
+    ctx.fillStyle = '#2e9e55';
+    ctx.beginPath();
+    ctx.moveTo(x + 6 * scale * Math.cos(ang), y + 6 * scale * Math.sin(ang));
+    ctx.lineTo(x + 4 * scale * Math.cos(ang + 2.4), y + 4 * scale * Math.sin(ang + 2.4));
+    ctx.lineTo(x + 4 * scale * Math.cos(ang - 2.4), y + 4 * scale * Math.sin(ang - 2.4));
+    ctx.fill();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // conturul: bandă închisă la culoare, apoi interiorul alb peste
+    strokes.forEach(function (s) { paint(s, 19, '#8d7b6a'); });
+    strokes.forEach(function (s) { paint(s, 15.5, '#fff'); });
+    strokes.forEach(function (s, i) {
+      if (complete || i < current) paint(s, 11, '#a5d6a7');           // trăsătură terminată
+      else paint(s, 1.2, i === current ? '#ff8a50' : '#cfc4b8', true);  // linia punctată de urmat
+    });
+    ink.forEach(function (s) { paint(s.length > 1 ? s : [s[0], s[0]], 6, '#1e63d6'); });
+    if (!complete && strokes[current]) {
+      var s = strokes[current], from = s[Math.min(reached, s.length - 1)];
+      if (reached === 0) { arrow(s); dot(s[0], 6.5, '#2e9e55', String(current + 1)); }
+      else dot(from, 3.5, '#2e9e55');
+    }
+    if (demo) dot(demo, 7, 'rgba(255,111,0,0.9)');
+    ctx.setLineDash([]);
+  }
+
+  function reset() {
+    current = 0; reached = 0; ink = []; drawing = false; complete = false;
+    clearTimeout(nextTimer);
+    $('cheer').classList.remove('on');
+  }
+  function stop() {
+    clearTimeout(nextTimer);
+    cancelAnimationFrame(demoFrame); demo = null;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  function start() {
+    stop(); reset();
+    var k = set.keys[index];
+    strokes = set.data[k].map(function (s) { return resample(s, 4); });
+    render();
+    layout();
+    speak(set.name(k));
+  }
+
+  // degetul a ajuns în punctul q: înaintează pe trăsătura curentă (poate sări cel mult 2 puncte)
+  function advance(q) {
+    if (complete) return;
+    var s = strokes[current];
+    var moved = true;
+    while (moved && reached < s.length) {
+      moved = false;
+      for (var k = Math.min(s.length - 1, reached + 2); k >= reached; k--) {
+        if (Math.hypot(q[0] - s[k][0], q[1] - s[k][1]) <= TOL) { reached = k + 1; moved = true; break; }
+      }
+    }
+    if (reached >= s.length) {
+      current++; reached = 0;
+      if (current >= strokes.length) finish();
+    }
+  }
+
+  function finish() {
+    complete = true; // cerneala continua pana ridica degetul
+    var k = set.keys[index], today = new Date().toDateString();
+    // o stea pe zi pentru fiecare semn: altfel o linie dreapta repetata ar umple puscula
+    var earned = done[set.id + k] !== today;
+    done[set.id + k] = today; save();
+    if (earned) Credits.add(1);
+    $('cheer').querySelector('small').textContent = earned ? 'Bravo! +1 ⭐' : 'Bravo!';
+    $('cheer').classList.add('on');
+    speak('Bravo! ' + set.name(k));
+    nextTimer = setTimeout(function () { go(1); }, 2400);
+  }
+
+  function toBox(e) {
+    var r = cv.getBoundingClientRect(), k = cv.width / r.width;
+    return [((e.clientX - r.left) * k - ox) / scale, ((e.clientY - r.top) * k - oy) / scale];
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    if (complete) return;
+    e.preventDefault();
+    cancelAnimationFrame(demoFrame); demo = null;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ }
+    drawing = e.pointerId; last = toBox(e); ink.push([last]); advance(last); draw();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (drawing === false || drawing !== e.pointerId) return;
+    var p = toBox(e), d = Math.hypot(p[0] - last[0], p[1] - last[1]), n = Math.max(1, Math.ceil(d / 2));
+    for (var i = 1; i <= n; i++) advance([last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n]);
+    ink[ink.length - 1].push(p); last = p; draw();
+  });
+  function lift(e) { if (drawing === e.pointerId) drawing = false; }
+  cv.addEventListener('pointerup', lift);
+  cv.addEventListener('pointercancel', lift);
+
+  // butoanele de sub foaie: la ridicarea degetului. Imediat dupa desenat, browserul poate inghiti
+  // "click"-ul, iar copilul ar apasa degeaba. click cu detail 0 = activare din tastatura
+  function press(el, fn) {
+    el.addEventListener('pointerup', function (e) { if (e.button === 0) fn(); });
+    el.addEventListener('click', function (e) { if (e.detail === 0) fn(); });
+  }
+
+  // "Arată-mi": un punct portocaliu parcurge trăsăturile, în ordine
+  var demoFrame = 0;
+  press($('show'), function () {
+    cancelAnimationFrame(demoFrame);
+    var all = [];
+    strokes.forEach(function (s) { all = all.concat(s); for (var i = 0; i < 12; i++) all.push(s[s.length - 1]); });
+    var began = null;
+    demoFrame = requestAnimationFrame(function step(t) {
+      if (began === null) began = t;
+      var i = Math.floor((t - began) / 28);
+      demo = i < all.length ? all[i] : null;
+      draw();
+      if (demo) demoFrame = requestAnimationFrame(step);
+    });
+  });
+  press($('clear'), function () { stop(); reset(); draw(); });
+  function go(step) {
+    index = (index + step + set.keys.length) % set.keys.length;
+    history.replaceState({ s: 'trace', c: set.id, n: index }, '');
+    start();
+  }
+  press($('prev'), function () { go(-1); });
+  press($('next'), function () { go(1); });
+  window.addEventListener('resize', function () { if (view === 'trace') layout(); });
+  window.addEventListener('arcade:pause', stop);
+
+  // pentru teste: trăsăturile semnului curent, in pixeli de ecran
+  window.ScrieDebug = function () {
+    var r = cv.getBoundingClientRect(), k = cv.width / r.width;
+    return strokes.map(function (s) { return s.map(function (p) { return [r.left + (ox + p[0] * scale) / k, r.top + (oy + p[1] * scale) / k]; }); });
+  };
+
+  history.replaceState(null, '');
+  render();
+})();

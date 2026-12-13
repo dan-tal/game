@@ -1043,5 +1043,6 @@ canvas {
   .typeScreen .tkRow .tkKey:not(.tkSpace) { flex: 1 1 0; max-width: 46px; height: clamp(46px, 8vh, 60px); }
 }
 
+.menuTileRow a.typeBtn { text-decoration: none; color: inherit; }
 /* titlurile grupurilor din meniu */
 .menuTileRow .menuGroup { grid-column: 1 / -1; margin: 6px 0 0; font-size: clamp(15px, 4vw, 20px); text-align: left; color: #5d4037; }

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../nozoom.js"></script>
+<meta name="theme-color" content="#fff3c4">
+<title>Scriu cu degetul</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+h1{flex:1;margin:0;text-align:center}
+#list{flex:1;min-height:0;overflow:auto;touch-action:pan-y}
+#glyphs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#glyphs .tile{min-height:76px;justify-content:center;font-size:36px}
+#glyphs .tile small{font-size:14px;line-height:1}
+#glyphs.lines{grid-template-columns:repeat(3,minmax(0,1fr))}
+#glyphs.lines .tile{font-size:15px}
+#glyphs svg{width:56px;height:64px}
+#trace{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
+#trace[hidden],#list[hidden]{display:none}
+#paper{position:relative;flex:1;min-height:0;background:#fff;border:3px solid #ffe0a3;border-radius:18px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#cheer{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:96px;pointer-events:none;font-weight:bold;color:#43a047}
+#cheer small{font-size:28px;background:#fff;border-radius:999px;padding:6px 18px;box-shadow:0 4px 0 rgba(0,0,0,.14)}
+#cheer.on{display:flex;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+#tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#tools .nav-btn{min-width:0;min-height:60px;padding:4px;flex-direction:column;line-height:1.15;white-space:nowrap;font-size:clamp(13px,4vw,16px)}
+#tools .nav-btn b{font-size:24px;font-weight:normal}
+#tools .nav-btn{background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14);border-radius:18px}
+</style>
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<header>
+ <button id="up" class="nav-btn" type="button">⬅ Înapoi</button>
+ <h1 id="title">✏️ Scriu</h1>
+</header>
+
+<div id="list">
+ <div id="cats" class="tiles">
+  <button type="button" class="tile" data-c="linii"><i>〰️</i>Linii<small></small></button>
+  <button type="button" class="tile" data-c="cifre"><i>1️⃣</i>Cifre<small></small></button>
+  <button type="button" class="tile" data-c="litere"><i>🔤</i>Litere<small></small></button>
+ </div>
+ <div id="glyphs" class="tiles" hidden></div>
+</div>
+
+<div id="trace" hidden>
+ <div id="paper"><canvas id="cv"></canvas><div id="cheer">⭐<small></small></div></div>
+ <div id="tools">
+  <button type="button" class="nav-btn" id="prev" aria-label="Cel dinainte"><b>◀</b></button>
+  <button type="button" class="nav-btn" id="show"><b>👆</b>Arată-mi</button>
+  <button type="button" class="nav-btn" id="clear"><b>🧽</b>Șterge</button>
+  <button type="button" class="nav-btn" id="next" aria-label="Următorul"><b>▶</b></button>
+ </div>
+</div>
+
+<script src="nav.js" data-active="invata"></script>
+<script src="../config.js"></script>
+<script src="../admin.js"></script>
+<script src="../credits.js"></script>
+<script src="../playtime.js"></script>
+<script src="scrie.js"></script>
+</body>
+</html>

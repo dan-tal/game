@@ -243,6 +243,12 @@
       sub.textContent = 'câștigă ⭐';
       practiceTile.appendChild(sub);
       tileRowEl.appendChild(practiceTile);
+      // scrisul cu degetul e o pagina separata (colorat/scrie.html), gratuita
+      var writeTile = document.createElement('a');
+      writeTile.className = 'typeBtn writeTile';
+      writeTile.href = 'colorat/scrie.html';
+      writeTile.innerHTML = '<span class="emoji">✏️</span><span class="tileName">Scriu cu degetul</span><span class="tileSub">câștigă ⭐</span>';
+      tileRowEl.appendChild(writeTile);
       solo.filter(function (g) { return g.logic; }).forEach(addGame);
       addTitle('🕹️ Mai multe jocuri');
       solo.filter(function (g) { return !g.logic; }).forEach(addGame);
