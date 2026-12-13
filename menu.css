@@ -1,25 +1,28 @@
 /* meniul de jos, acelasi in toata aplicatia (jocuri + colorat): 4 butoane mari pentru copil,
    fiecare cu culoarea lui, si o rotita mica pentru parinti */
 :root{--nav-h:calc(76px + env(safe-area-inset-bottom,0px))}
-#bottomNav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);z-index:50;display:flex;gap:6px;box-sizing:border-box;
- padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.14);
+#bottomNav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);z-index:50;display:flex;gap:4px;box-sizing:border-box;
+ padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.14);
  font-family:"Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 #bottomNav>*{--c:#eee;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
  margin:0;padding:0;border:0;border-radius:18px;background:var(--c);color:#2b2b3a;font:inherit;font-weight:bold;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #bottomNav>*:active{transform:scale(.93)}
 #bottomNav [data-k="jocuri"]{--c:#d9f2df;--on:#2e9e55}
+#bottomNav [data-k="doi"]{--c:#fff0c2;--on:#c98a00}
 #bottomNav [data-k="planse"]{--c:#ffe3d6;--on:#f4622f}
 #bottomNav [data-k="cauta"]{--c:#d8ecfc;--on:#1c7fd6}
 #bottomNav [data-k="invata"]{--c:#ece0fa;--on:#8a4fd0}
 /* unde sunt acum: buton plin */
-#bottomNav>.on,#bottomNav>#homeBtn:not(.show){background:var(--on);color:#fff}
-#bottomNav>[data-k="parinti"]{--c:#f1f1f1;--on:#777;flex:0 0 44px}
-#bottomNav .ic{font-size:32px;line-height:1.1}
-#bottomNav .lb{font-size:13px;line-height:1.1;white-space:nowrap}
+#bottomNav>.on{background:var(--on);color:#fff}
+#bottomNav>[data-k="parinti"]{--c:#f1f1f1;--on:#777;flex:0 0 40px}
+#bottomNav .ic{font-size:28px;line-height:1.1}
+#bottomNav .lb{font-size:11.5px;line-height:1.1;white-space:nowrap}
+#bottomNav>#homeBtn.hint{animation:navHint .8s ease-in-out 3}
+@keyframes navHint{50%{transform:scale(1.12)}}
 #bottomNav [data-k="parinti"] .ic{font-size:22px}
 #bottomNav [data-k="parinti"] .lb{display:none}
 /* "Caută" are buton separat doar pe telefon; pe ecran mare cautarea e sus in pagina */
 #bottomNav>[data-k="cauta"]{display:none}
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){#bottomNav>[data-k="cauta"]{display:flex}}
-@media (max-width:340px){#bottomNav{gap:4px}#bottomNav .lb{font-size:11px}}
+@media (max-width:340px){#bottomNav{gap:3px}#bottomNav .lb{font-size:9.5px}#bottomNav>[data-k="planse"]{flex-grow:1.25}}
 @media print{#bottomNav{display:none}}

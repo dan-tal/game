@@ -3,7 +3,7 @@
 (function () {
   var me = document.currentScript, active = me && me.getAttribute('data-active');
   var items = [
-    ['/', '🎮', 'Jocuri', 'jocuri'], ['index.html#planse', '🎨', 'Colorează', 'planse'], ['index.html#cauta', '🔍', 'Caută', 'cauta'],
+    ['/', '🎮', 'Jocuri', 'jocuri'], ['/#doi', '👫', 'În doi', 'doi'], ['index.html#planse', '🎨', 'Colorează', 'planse'], ['index.html#cauta', '🔍', 'Caută', 'cauta'],
     ['invata.html', '🧒', 'Învață', 'invata'], ['/admin.html', '⚙️', 'Părinți', 'parinti']
   ];
   ['../menu.css', 'nav.css'].forEach(function (href) {

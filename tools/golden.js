@@ -225,6 +225,7 @@ async function playOne(browser, base, key, dumpDir, label) {
 
   var trace = [];
   var rnd = lcg(12345);
+  if (!(await page.$('[data-game="' + key + '"]'))) { await page.click('#duoBtn', { force: true }); await advance(page, 200); }  // jocurile in doi au tab separat
   await page.click('[data-game="' + key + '"]', { force: true });
   await advance(page, 200);
   var pre = PRELUDES[key] || [];

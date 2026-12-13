@@ -40,6 +40,7 @@
         '<h1>Pauză! 😴</h1>' +
         '<p>Ai jucat destul pentru acum.<br>Mai poți juca peste:</p>' +
         '<div id="playtimeCountdown"></div>' +
+        '<a class="nav-btn" href="/admin.html">👨‍👩‍👧 Părinți</a>' +
       '</div>';
     document.body.appendChild(overlayEl);
     countdownEl = document.getElementById('playtimeCountdown');
@@ -69,6 +70,15 @@
     if (!announced && window.Exercises) {
       announced = true;
       Exercises.speak('Pauză! Ai jucat destul pentru acum.');
+    } else if (!announced && document.readyState === 'complete' && !document.getElementById('wrap')) {
+      // paginile din colorat/ nu au Exercises: anuntam direct cu vocea telefonului
+      announced = true;
+      try {
+        var u = new SpeechSynthesisUtterance('Pauză! Ai jucat destul pentru acum.');
+        u.lang = 'ro-RO';
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* fara voce */ }
     }
   }
   function hideOverlay() {

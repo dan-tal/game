@@ -278,6 +278,7 @@ function findChrome() {
     await check('online: Duel cu prietenul pe orice joc (balloons)', async function (p1, errors) {
       var p2 = await second(errors);
       await p1.goto(base + '/index.html'); await p1.waitForSelector('#menuTileRow .typeBtn');
+      await p1.click('#duoBtn');
       await p1.click('[data-game=duel]');
       await p1.click(LOBBY + ':text("Pornesc un joc nou")');
       await p1.click('.duelPicker.show [class*=typeBtn]:has-text("Baloane")');

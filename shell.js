@@ -24,11 +24,29 @@
   Exercises.init(exerciseSlotEl);
   Credits.init(creditsBadgeEl);
 
+  // meniul are doua taburi: "Jocuri" (singur) si "În doi" (dueluri si online)
+  var menuMode = window.location.hash === '#doi' ? 'duo' : 'solo';
+  if (window.location.hash === '#doi') {
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* ignora */ }
+  }
+  var duoBtnEl = document.getElementById('duoBtn');
+  var menuTitleEl = menuEl.querySelector('h1');
+
+  // tabul in care sunt e colorat plin; in timpul unui joc, niciunul
+  function markTab(inMenu) {
+    homeBtnEl.classList.toggle('on', inMenu && menuMode === 'solo');
+    duoBtnEl.classList.toggle('on', inMenu && menuMode === 'duo');
+  }
+  function setInGame(inGame) {
+    homeBtnEl.classList.toggle('show', inGame);
+    markTab(!inGame);
+  }
+  markTab(true);
+
   function speakMenu() {
     var cost = Credits.gameCost();
-    Exercises.speak(cost > 0
-      ? 'Ce joc vrei să joci? Fiecare joc costă ' + cost + ' steluțe.'
-      : 'Ce joc vrei să joci?');
+    var question = menuMode === 'duo' ? 'Ce joc jucați în doi?' : 'Ce joc vrei să joci?';
+    Exercises.speak(cost > 0 ? question + ' Fiecare joc costă ' + cost + ' steluțe.' : question);
   }
 
   // ecranul de selectie a vârstei apare o singura data, la prima deschidere
@@ -184,20 +202,19 @@
     // cei mici (2-3 ani) vad tile-uri mai mari, doua pe rand
     tileRowEl.classList.toggle('cols2', ChildAge.tier() === 'toddler');
 
-    var practiceTile = makeTile(GamesCatalog.PRACTICE);
-    practiceTile.classList.add('practiceTile');
-    var sub = document.createElement('span');
-    sub.className = 'tileSub';
-    sub.textContent = 'câștigă ⭐';
-    practiceTile.appendChild(sub);
-    tileRowEl.appendChild(practiceTile);
+    var duo = menuMode === 'duo';
+    menuTitleEl.textContent = duo ? '👫 În doi' : '🎮 Jocuri';
+    markTab(true);
 
-    // duelul pe orice joc: mereu a doua dala, ca sa se vada ca exista
-    var duelTile = makeTile(GamesCatalog.DUEL);
-    duelTile.classList.add('duelTile');
-    tileRowEl.appendChild(duelTile);
-
-    GamesCatalog.visibleForAge().forEach(function (entry) {
+    var games = GamesCatalog.visibleForAge();
+    function isDuo(entry) { return !!entry.online || entry.players === 2; }
+    function addTitle(text) {
+      var title = document.createElement('h2');
+      title.className = 'menuGroup';
+      title.textContent = text;
+      tileRowEl.appendChild(title);
+    }
+    function addGame(entry) {
       var tile = makeTile(entry);
       var missing = starsMissingFor(entry.key);
       if (missing > 0) {
@@ -208,8 +225,30 @@
         tile.appendChild(note);
       }
       tileRowEl.appendChild(tile);
-    });
+    }
+
+    if (duo) {
+      // duelul pe orice joc: prima dala
+      var duelTile = makeTile(GamesCatalog.DUEL);
+      duelTile.classList.add('duelTile');
+      tileRowEl.appendChild(duelTile);
+      games.filter(isDuo).forEach(addGame);
+    } else {
+      var solo = games.filter(function (g) { return !isDuo(g); });
+      addTitle('🧩 Logică și puzzle');
+      var practiceTile = makeTile(GamesCatalog.PRACTICE);
+      practiceTile.classList.add('practiceTile');
+      var sub = document.createElement('span');
+      sub.className = 'tileSub';
+      sub.textContent = 'câștigă ⭐';
+      practiceTile.appendChild(sub);
+      tileRowEl.appendChild(practiceTile);
+      solo.filter(function (g) { return g.logic; }).forEach(addGame);
+      addTitle('🕹️ Mai multe jocuri');
+      solo.filter(function (g) { return !g.logic; }).forEach(addGame);
+    }
     renderDailyGoal();
+    if (duo) dailyGoalEl.style.display = 'none';
     renderMute();
     menuEl.scrollTop = 0;
   }
@@ -255,7 +294,7 @@
       swallowNextPop = true;
       try { window.history.back(); } catch (e) { swallowNextPop = false; }
     }
-    homeBtnEl.classList.remove('show');
+    setInGame(false);
     buildMenu();
     menuEl.classList.add('show');
     speakMenu();
@@ -264,7 +303,7 @@
   function startPractice() {
     menuEl.classList.remove('show');
     stopCurrentGame();
-    homeBtnEl.classList.add('show');
+    setInGame(true);
     pushGameState();
     acquireWake();
     Exercises.askSeries('visual', AppConfig.PRACTICE_SERIES, 'Hai să câștigăm steluțe! 🌟', 'Privește și alege la fel:', function () {
@@ -279,7 +318,7 @@
     currentGame = DuelMode;
     pushGameState();
     acquireWake();
-    homeBtnEl.classList.add('show');
+    setInGame(true);
     DuelMode.activate();
   }
 
@@ -301,7 +340,7 @@
       // "Exerciții" clipeste scurt, ca copilul sa vada unde le poate castiga
       tileEl.classList.add('shake');
       setTimeout(function () { tileEl.classList.remove('shake'); }, 400);
-      var practice = tileRowEl.querySelector('.practiceTile');
+      var practice = tileRowEl.querySelector('.practiceTile') || homeBtnEl;
       if (practice) {
         practice.classList.add('hint');
         setTimeout(function () { practice.classList.remove('hint'); }, 2400);
@@ -318,10 +357,11 @@
     pushGameState();
     acquireWake();
     game.activate();
-    homeBtnEl.classList.add('show');
+    setInGame(true);
   }
 
-  homeBtnEl.addEventListener('click', function () { goToMenu(); });
+  homeBtnEl.addEventListener('click', function () { menuMode = 'solo'; goToMenu(); });
+  duoBtnEl.addEventListener('click', function () { menuMode = 'duo'; goToMenu(); });
 
   // pauza de joc (playtime.js) — opreste jocul in fundal, nu doar il acopera
   window.addEventListener('arcade:pause', function () {
@@ -346,8 +386,9 @@
   var inviteEntry = roomParam ? GamesCatalog.onlineByRoomGame(gameMatch ? gameMatch[1] : null) : null;
   var inviteGame = inviteEntry ? window[inviteEntry.global] : null;
   if (roomParam && inviteGame && inviteGame.activateAsJoiner) {
+    menuMode = 'duo';
     currentGame = inviteGame;
-    homeBtnEl.classList.add('show');
+    setInGame(true);
     acquireWake();
     inviteGame.activateAsJoiner(roomParam);
   } else if (ChildAge.isSet()) {

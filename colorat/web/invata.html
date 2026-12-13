@@ -116,7 +116,7 @@ function mk(t,rate,pitch){
 }
 let seq=0;
 function speak(t){
- if(!synth||!t||!t.trim())return;
+ if(!synth||!t||!t.trim()||document.body.classList.contains("playtime-locked"))return;
  const my=++seq;
  let parts=t.split(/[.!?]\s*/).map(x=>x.trim()).filter(Boolean);
  if(parts.length===1)parts=[parts[0],parts[0]];     // cuvânt simplu: îl repetă, mai rar
@@ -220,5 +220,8 @@ $("stage").addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:t
 $("stage").addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-70)$("skip").click()});
 </script>
 <script src="nav.js" data-active="invata"></script>
+<script src="../config.js"></script>
+<script src="../admin.js"></script>
+<script src="../playtime.js"></script>
 </body>
 </html>

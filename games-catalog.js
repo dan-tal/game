@@ -14,6 +14,7 @@
 //   stars     — steluțe castigate in total ca sa se deblocheze (pentru ~5 ani;
 //               ChildAge.unlockFactor il scade pentru copiii mai mari)
 //   skill     — ce exerseaza, aratat parintelui in admin
+//   logic     — joc de gandit (logica, puzzle, memorie): apare primul in meniu
 //   free      — gratuit si mereu deblocat (nu costa si nu cere steluțe); jocul
 //               isi regleaza singur greutatea (ex: Academia, dupa nivel)
 //   sub       — text mic sub nume in meniu (string sau functie)
@@ -28,7 +29,7 @@ var GamesCatalog = (function () {
   'use strict';
 
   var LIST = [
-    { key: 'academy',        global: 'AcademyGame',        emoji: '🎓', name: 'Academia Veselă',      skill: 'Învățare, nivel automat', minAge: 2, maxAge: 10, stars: 0, free: true,
+    { key: 'academy', logic: true,        global: 'AcademyGame',        emoji: '🎓', name: 'Academia Veselă',      skill: 'Învățare, nivel automat', minAge: 2, maxAge: 10, stars: 0, free: true,
       sub: function () { var lv = Levels.info(); return lv.emoji + ' Nivel ' + lv.number; } },
     { key: 'typing',         global: 'TypingGame',         emoji: '⌨️', name: 'Academia Tastaturii',  skill: 'Litere, cifre și cuvinte la tastatură', minAge: 4, maxAge: 10, stars: 0, free: true,
       sub: 'Scrie la tastatură' },
@@ -40,19 +41,19 @@ var GamesCatalog = (function () {
     { key: 'shapesduel',     global: 'ShapesDuelGame',     emoji: '🎨', name: 'Duel de Forme',        skill: 'Culori și forme, în doi', minAge: 4, maxAge: 8, stars: 5, players: 2 },
     { key: 'farm',           global: 'FarmGame',           emoji: '🐄', name: 'Ferma Veselă',         skill: 'Animale',             minAge: 2,  maxAge: 6,  stars: 10 },
     { key: 'fruit',          global: 'FruitGame',          emoji: '🍓', name: 'Grădina Fructelor',    skill: 'Fructe',              minAge: 2,  maxAge: 6,  stars: 10 },
-    { key: 'count',          global: 'CountGame',          emoji: '🐉', name: 'Dragon Vesel',         skill: 'Numărat',             minAge: 4,  maxAge: 8,  stars: 10 },
-    { key: 'memory',         global: 'MemoryGame',         emoji: '🧠', name: 'Perechi Vesele',       skill: 'Memorie',             minAge: 3,  maxAge: 9,  stars: 10 },
+    { key: 'count', logic: true,          global: 'CountGame',          emoji: '🐉', name: 'Dragon Vesel',         skill: 'Numărat',             minAge: 4,  maxAge: 8,  stars: 10 },
+    { key: 'memory', logic: true,         global: 'MemoryGame',         emoji: '🧠', name: 'Perechi Vesele',       skill: 'Memorie',             minAge: 3,  maxAge: 9,  stars: 10 },
     { key: 'car',            global: 'CarGame',            emoji: '🚗', name: 'Mașina Veselă',        skill: 'Coordonare',          minAge: 3,  maxAge: 9,  stars: 15 },
     { key: 'train',          global: 'TrainGame',          emoji: '🚂', name: 'Trenul Vesel',         skill: 'Coordonare',          minAge: 3,  maxAge: 8,  stars: 15 },
     { key: 'snake',          global: 'SnakeGame',          emoji: '🐍', name: 'Șarpele Vesel',        skill: 'Coordonare',          minAge: 3,  maxAge: 10, stars: 10, noVoice: true },
     { key: 'animalrace',     global: 'AnimalRaceOnlineGame', emoji: '🏁', name: 'Cursa Prietenilor',  skill: 'Animale, culori și forme, în doi', minAge: 4, maxAge: 7, stars: 10, online: true, roomGame: 'animalrace' },
-    { key: 'simon',          global: 'SimonGame',          emoji: '🔁', name: 'Repetă Șirul',         skill: 'Memorie',             minAge: 4,  maxAge: 9,  stars: 15 },
+    { key: 'simon', logic: true,          global: 'SimonGame',          emoji: '🔁', name: 'Repetă Șirul',         skill: 'Memorie',             minAge: 4,  maxAge: 9,  stars: 15 },
     { key: 'boat',           global: 'BoatGame',           emoji: '⛵', name: 'Vaporul Curajos',      skill: 'Coordonare',          minAge: 4,  maxAge: 9,  stars: 20 },
     { key: 'fishing',        global: 'FishingGame',        emoji: '🐠', name: 'Pescarul Vesel',       skill: 'Coordonare și culori', minAge: 3, maxAge: 9,  stars: 20 },
-    { key: 'puzzle',         global: 'PuzzleGame',         emoji: '🧩', name: 'Puzzle Vesel',         skill: 'Logică vizuală',      minAge: 3,  maxAge: 8,  stars: 20 },
-    { key: 'letters',        global: 'LetterGame',         emoji: '🔤', name: 'Litere Vesele',        skill: 'Litere',              minAge: 5,  maxAge: 10, stars: 25 },
-    { key: 'maze',           global: 'MazeGame',           emoji: '🌀', name: 'Labirintul Magic',     skill: 'Orientare și adunări', minAge: 6, maxAge: 10, stars: 200 },
-    { key: 'math',           global: 'MathGame',           emoji: '🧮', name: 'Calcule Mari',         skill: 'Calcule',             minAge: 6,  maxAge: 10, stars: 250 },
+    { key: 'puzzle', logic: true,         global: 'PuzzleGame',         emoji: '🧩', name: 'Puzzle Vesel',         skill: 'Logică vizuală',      minAge: 3,  maxAge: 8,  stars: 20 },
+    { key: 'letters', logic: true,        global: 'LetterGame',         emoji: '🔤', name: 'Litere Vesele',        skill: 'Litere',              minAge: 5,  maxAge: 10, stars: 25 },
+    { key: 'maze', logic: true,           global: 'MazeGame',           emoji: '🌀', name: 'Labirintul Magic',     skill: 'Orientare și adunări', minAge: 6, maxAge: 10, stars: 200 },
+    { key: 'math', logic: true,           global: 'MathGame',           emoji: '🧮', name: 'Calcule Mari',         skill: 'Calcule',             minAge: 6,  maxAge: 10, stars: 250 },
     { key: 'mathduel',       global: 'MathDuelGame',       emoji: '⚔️', name: 'Duel de Calcule',      skill: 'Calcule, în doi',     minAge: 6,  maxAge: 10, stars: 250, players: 2 },
     { key: 'mathduelonline', global: 'MathDuelOnlineGame', emoji: '🌐', name: 'Duel Online',          skill: 'Calcule, prin internet', minAge: 7, maxAge: 10, stars: 250, online: true, roomGame: 'mathduel' }
   ];
