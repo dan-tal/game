@@ -179,6 +179,13 @@
   try { done = JSON.parse(localStorage.getItem('scrie') || '{}'); } catch (e) { done = {}; }
   function save() { try { localStorage.setItem('scrie', JSON.stringify(done)); } catch (e) { /* ignora */ } }
   Credits.init(null);
+  // o stea pe zi pentru fiecare lucru facut: altfel o linie dreapta repetata ar umple puscula
+  function star(key) {
+    var today = new Date().toDateString(), earned = done[key] !== today;
+    done[key] = today; save();
+    if (earned) Credits.add(1);
+    return earned;
+  }
 
   // ---------- voce (respectă butonul de sunet din aplicație) ----------
   function speak(text) {
@@ -193,63 +200,87 @@
     } catch (e) { /* fara voce */ }
   }
 
-  // ---------- ecranele: categorii -> semne -> scris ----------
-  var set = null, index = 0, view = 'cats';
+  // ---------- ecranele ----------
+  // Fiecare ecran are o stare in istoric ({s: nume, ...}), ca butonul "inapoi" al telefonului sa
+  // mearga. Ecranele in plus (cuvinte, numarat, sunete) se inscriu din scrie-jocuri.js.
+  var screens = {}, view = 'cats';
+  var PANELS = ['list', 'trace', 'words', 'count', 'sound'];
 
-  function tileFor(k) {
+  function title(text) { $('title').textContent = text; }
+  function panel(id) {
+    PANELS.forEach(function (p) { $(p).hidden = p !== id; });
+  }
+  function svgFor(strokes, lined, width, color) {
+    var d = strokes.map(function (s) { return 'M' + s.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }).join('');
+    return '<svg viewBox="' + (lined ? '0 14 100 140' : '0 10 100 140') + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + color +
+      '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function tileFor(set, k) {
     var star = done[set.id + k] ? '<small>⭐</small>' : '';
     if (set.id !== 'linii' && !set.lined) return k + star;
-    var d = set.data[k].map(function (s) { return 'M' + s.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }).join('');
-    var letter = set.lined;
-    return '<svg viewBox="' + (letter ? '0 14 100 140' : '0 10 100 140') + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + (letter ? '#4e342e' : '#ff6f00') +
-      '" stroke-width="' + (set.thin ? 7 : letter ? 10 : 7) + '" stroke-linecap="round" stroke-linejoin="round"/></svg>' + (letter ? '' : k) + star;
+    var svg = svgFor(set.data[k], set.lined, set.thin ? 7 : set.lined ? 10 : 7, set.lined ? '#4e342e' : '#ff6f00');
+    return svg + (set.lined ? '' : k) + star;
   }
+  function setOf(id) { var set = SETS[id]; set.id = id; return set; }
 
-  function render() {
-    $('list').hidden = view === 'trace';
-    $('trace').hidden = view !== 'trace';
-    $('cats').hidden = view !== 'cats';
-    $('glyphs').hidden = view !== 'glyphs';
-    if (view === 'cats') {
-      $('title').textContent = '✏️ Scriu';
-      Array.prototype.forEach.call($('cats').children, function (b) {
-        var s = SETS[b.dataset.c];
-        var n = s.keys.filter(function (k) { return done[b.dataset.c + k]; }).length;
-        b.querySelector('small').textContent = n + '/' + s.keys.length + ' ⭐';
-      });
-    } else if (view === 'glyphs') {
-      $('title').textContent = set.title;
-      $('glyphs').classList.toggle('lines', set.id === 'linii');
-      $('glyphs').innerHTML = set.keys.map(function (k, n) { return '<button type="button" class="tile" data-n="' + n + '" aria-label="' + set.name(k) + '">' + tileFor(k) + '</button>'; }).join('');
-    } else {
-      $('title').textContent = (set.short || set.name)(set.keys[index]);
-    }
+  screens.cats = function () {
+    panel('list'); $('cats').hidden = false; $('glyphs').hidden = true;
+    title('✏️ Scriu și învăț');
+    Array.prototype.forEach.call($('cats').querySelectorAll('[data-c]'), function (b) {
+      var s = SETS[b.dataset.c];
+      var n = s.keys.filter(function (k) { return done[b.dataset.c + k]; }).length;
+      b.querySelector('small').textContent = n + '/' + s.keys.length + ' ⭐';
+    });
+  };
+  screens.glyphs = function (st) {
+    var set = setOf(st.c);
+    panel('list'); $('cats').hidden = true; $('glyphs').hidden = false;
+    title(set.title);
+    $('glyphs').classList.toggle('lines', set.id === 'linii');
+    $('glyphs').innerHTML = set.keys.map(function (k, n) { return '<button type="button" class="tile" data-n="' + n + '" aria-label="' + set.name(k) + '">' + tileFor(set, k) + '</button>'; }).join('');
+  };
+  screens.trace = function (st) {
+    var set = setOf(st.c), k = set.keys[st.n];
+    panel('trace'); tools(true);
+    $('strip').hidden = true;
+    title((set.short || set.name)(k));
+    trace({
+      data: set.data[k], lined: set.lined, thin: set.thin,
+      onDone: function () {
+        var earned = star(set.id + k);
+        cheer('⭐', earned ? 'Bravo! +1 ⭐' : 'Bravo!');
+        speak('Bravo! ' + set.name(k));
+        later(function () { move(1); }, 2400);
+      }
+    });
+    speak(set.name(k));
+  };
+
+  function show(st) { view = st.s; screens[st.s](st); }
+  function go(st) { history.pushState(st, ''); show(st); }
+  function move(step) { // semnul urmator / dinainte, in aceeasi categorie
+    var st = history.state, n = SETS[st.c].keys.length;
+    var next = { s: 'trace', c: st.c, n: (st.n + step + n) % n };
+    history.replaceState(next, '');
+    stop(); show(next);
   }
-
-  function open(next) { view = next; history.pushState({ s: next, c: set && set.id, n: index }, ''); render(); }
   $('cats').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    set = SETS[b.dataset.c]; set.id = b.dataset.c; open('glyphs');
+    go(b.dataset.go ? { s: b.dataset.go } : { s: 'glyphs', c: b.dataset.c });
   };
   $('glyphs').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    index = +b.dataset.n; open('trace'); start();
+    go({ s: 'trace', c: history.state.c, n: +b.dataset.n });
   };
-  $('up').onclick = function () { if (view === 'cats') location.href = 'invata.html'; else history.back(); };
-  window.addEventListener('popstate', function (e) {
-    stop();
-    var st = e.state;
-    view = st ? st.s : 'cats';
-    if (st && st.c) { set = SETS[st.c]; set.id = st.c; index = st.n; }
-    render();
-    if (view === 'trace') start();
-  });
+  press($('up'), function () { if (view === 'cats') location.href = 'invata.html'; else history.back(); });
+  window.addEventListener('popstate', function (e) { stop(); show(e.state || { s: 'cats' }); });
 
   // ---------- scrisul ----------
+  // "job" = ce e acum pe foaie: { data: trăsături, lined, thin, onDone }
   var cv = $('cv'), ctx = cv.getContext('2d');
   var scale = 1, ox = 0, oy = 0;
-  var strokes = [], current = 0, reached = 0, ink = [], drawing = false, last = null, complete = false;
-  var demo = null, nextTimer = null;
+  var job = null, strokes = [], current = 0, reached = 0, ink = [], drawing = false, last = null, complete = false;
+  var demo = null, demoFrame = 0, timer = null;
   var TOL = 12; // cât de aproape de linie trebuie să fie degetul (în unități din cutia de 100 lățime)
 
   function layout() {
@@ -289,9 +320,10 @@
   }
 
   function draw() {
+    if (!job) return;
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    if (set.lined) { // liniile de caiet
+    if (job.lined) { // liniile de caiet
       ctx.lineWidth = 1.2 * scale; ctx.strokeStyle = '#b3dcff'; ctx.setLineDash([]);
       [62, 112].forEach(function (y) {
         ctx.beginPath(); ctx.moveTo(0, oy + y * scale); ctx.lineTo(cv.width, oy + y * scale); ctx.stroke();
@@ -299,7 +331,7 @@
     }
     // conturul: bandă închisă la culoare, apoi interiorul alb peste. Literele de mână au bucle,
     // deci banda e mai subțire, ca buclele să rămână deschise
-    var thin = set.thin;
+    var thin = job.thin;
     strokes.forEach(function (s) { paint(s, thin ? 12 : 19, '#8d7b6a'); });
     strokes.forEach(function (s) { paint(s, thin ? 9.4 : 15.5, '#fff'); });
     strokes.forEach(function (s, i) {
@@ -322,22 +354,32 @@
 
   function reset() {
     current = 0; reached = 0; ink = []; drawing = false; complete = false;
-    clearTimeout(nextTimer);
     $('cheer').classList.remove('on');
   }
+  // un singur ceas pentru "treci mai departe": orice schimbare de ecran il opreste
+  function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
   function stop() {
-    clearTimeout(nextTimer);
+    clearTimeout(timer);
     cancelAnimationFrame(demoFrame); demo = null;
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
-
-  function start() {
-    stop(); reset();
-    var k = set.keys[index];
-    strokes = set.data[k].map(function (s) { return resample(s, set.thin ? 3 : 4); });
-    render();
+  function cheer(icon, text) {
+    $('cheer').querySelector('span').textContent = icon;
+    $('cheer').querySelector('small').textContent = text;
+    $('cheer').querySelector('small').hidden = !text;
+    $('cheer').classList.add('on');
+  }
+  // pune pe foaie un semn nou (ecranul #trace trebuie sa fie deja vizibil)
+  function trace(next) {
+    cancelAnimationFrame(demoFrame); demo = null;
+    reset();
+    job = next;
+    strokes = next.data.map(function (s) { return resample(s, next.thin ? 3 : 4); });
     layout();
-    speak(set.name(k));
+  }
+  function tools(all) { // sagetile ◀ ▶ doar cand se scrie semn cu semn
+    $('prev').hidden = $('next').hidden = !all;
+    $('tools').classList.toggle('two', !all);
   }
 
   // degetul a ajuns în punctul q: înaintează pe trăsătura curentă (poate sări cel mult 2 puncte)
@@ -348,26 +390,16 @@
     while (moved && reached < s.length) {
       moved = false;
       for (var k = Math.min(s.length - 1, reached + 2); k >= reached; k--) {
-        if (Math.hypot(q[0] - s[k][0], q[1] - s[k][1]) <= (set.thin ? 10 : TOL)) { reached = k + 1; moved = true; break; }
+        if (Math.hypot(q[0] - s[k][0], q[1] - s[k][1]) <= (job.thin ? 10 : TOL)) { reached = k + 1; moved = true; break; }
       }
     }
     if (reached >= s.length) {
       current++; reached = 0;
-      if (current >= strokes.length) finish();
+      if (current >= strokes.length) {
+        complete = true; // cerneala continua pana ridica degetul
+        job.onDone();
+      }
     }
-  }
-
-  function finish() {
-    complete = true; // cerneala continua pana ridica degetul
-    var k = set.keys[index], today = new Date().toDateString();
-    // o stea pe zi pentru fiecare semn: altfel o linie dreapta repetata ar umple puscula
-    var earned = done[set.id + k] !== today;
-    done[set.id + k] = today; save();
-    if (earned) Credits.add(1);
-    $('cheer').querySelector('small').textContent = earned ? 'Bravo! +1 ⭐' : 'Bravo!';
-    $('cheer').classList.add('on');
-    speak('Bravo! ' + set.name(k));
-    nextTimer = setTimeout(function () { go(1); }, 2400);
   }
 
   function toBox(e) {
@@ -399,7 +431,6 @@
   }
 
   // "Arată-mi": un punct portocaliu parcurge trăsăturile, în ordine
-  var demoFrame = 0;
   press($('show'), function () {
     cancelAnimationFrame(demoFrame);
     var all = [];
@@ -414,14 +445,9 @@
     });
   });
   press($('clear'), function () { stop(); reset(); draw(); });
-  function go(step) {
-    index = (index + step + set.keys.length) % set.keys.length;
-    history.replaceState({ s: 'trace', c: set.id, n: index }, '');
-    start();
-  }
-  press($('prev'), function () { go(-1); });
-  press($('next'), function () { go(1); });
-  window.addEventListener('resize', function () { if (view === 'trace') layout(); });
+  press($('prev'), function () { move(-1); });
+  press($('next'), function () { move(1); });
+  window.addEventListener('resize', function () { if (!$('trace').hidden) layout(); });
   window.addEventListener('arcade:pause', stop);
 
   // pentru teste: trăsăturile semnului curent, in pixeli de ecran
@@ -430,6 +456,15 @@
     return strokes.map(function (s) { return s.map(function (p) { return [r.left + (ox + p[0] * scale) / k, r.top + (oy + p[1] * scale) / k]; }); });
   };
 
-  history.replaceState(null, '');
-  render();
+  // ce folosesc celelalte ecrane (scrie-jocuri.js)
+  window.Scriu = {
+    $: $, screens: screens, sets: SETS, done: done, go: go, show: show, panel: panel, title: title, svgFor: svgFor,
+    trace: trace, tools: tools, cheer: cheer, later: later, stop: stop, speak: speak, star: star,
+    boot: function () {
+      var direct = { '#cuvinte': 'words', '#numara': 'count', '#sunet': 'sound' }[location.hash];
+      history.replaceState({ s: 'cats' }, '', location.pathname);
+      show({ s: 'cats' });
+      if (direct) go({ s: direct });
+    }
+  };
 })();

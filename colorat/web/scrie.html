@@ -13,8 +13,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
 h1{flex:1;margin:0;text-align:center}
 #list{flex:1;min-height:0;overflow:auto;touch-action:pan-y}
-#cats{grid-template-columns:repeat(2,minmax(0,1fr))}
-#cats .tile{min-height:0}
+#cats .tile{min-height:0;justify-content:center}
 #glyphs{grid-template-columns:repeat(4,minmax(0,1fr))}
 #glyphs .tile{min-height:76px;justify-content:center;font-size:36px}
 #glyphs .tile small{font-size:14px;line-height:1}
@@ -22,7 +21,37 @@ h1{flex:1;margin:0;text-align:center}
 #glyphs.lines .tile{font-size:15px}
 #glyphs svg{width:56px;height:64px}
 #trace{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
-#trace[hidden],#list[hidden]{display:none}
+#trace[hidden],#list[hidden],.game[hidden],#strip[hidden],#nameform[hidden],#tools .nav-btn[hidden]{display:none}
+.game{flex:1;min-height:0;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 12px 20px}
+.game .tiles{padding:0}
+.hint{margin:0;text-align:center;font-weight:bold;font-size:18px}
+#styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:420px}
+#styles .nav-btn{min-width:0;background:#fff;box-shadow:var(--shadow);font-size:18px}
+#styles .nav-btn.on{background:var(--ok);color:#fff}
+#wordlist .tile{justify-content:center;font-size:18px}
+#rename{background:#fff;box-shadow:var(--shadow)}
+#nameform{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-weight:bold}
+#nameform label{width:100%;text-align:center}
+#nameform input{font:bold 24px var(--font);width:200px;padding:8px;border:3px solid var(--line);border-radius:14px;text-align:center}
+#nameform .nav-btn{background:var(--ok);color:#fff}
+#things{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:420px}
+#things button{position:relative;aspect-ratio:1;border:3px solid transparent;border-radius:22px;background:#fff;box-shadow:var(--shadow);font-size:clamp(40px,14vw,64px);padding:0;touch-action:manipulation}
+#things button.on{border-color:var(--ok);background:#e8f5e9}
+#things b{position:absolute;right:6px;bottom:4px;font-size:26px;color:var(--ok)}
+#pic{border:3px solid transparent;border-radius:28px;background:#fff;box-shadow:var(--shadow);font-size:clamp(90px,32vw,150px);line-height:1.2;padding:8px 36px}
+#word{margin:4px 0;font-size:clamp(36px,11vw,52px);font-weight:bold;letter-spacing:4px}
+#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:420px}
+#choices button{min-height:92px;border:3px solid transparent;border-radius:22px;background:#fff;box-shadow:var(--shadow);color:var(--ink);font:bold 48px var(--font);touch-action:manipulation}
+#choices button.on{background:var(--ok);color:#fff}
+#choices button.no{opacity:.35;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#strip{display:flex;justify-content:center;gap:3px;font-size:clamp(22px,7vw,30px);line-height:1.2}
+#strip .l{flex:1 1 0;min-width:0;max-width:40px;height:52px;border-radius:10px;background:#fff;border:3px solid transparent;display:flex;align-items:center;justify-content:center}
+#strip .l svg{width:100%;height:44px}
+#strip .l.now{border-color:var(--accent)}
+#strip .l.ok{background:#c8e6c9}
+#strip .gap{flex:none;width:8px}
+#cheer small[hidden]{display:none}
 #paper{position:relative;flex:1;min-height:0;background:#fff;border:3px solid #ffe0a3;border-radius:18px;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #cheer{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:96px;pointer-events:none;font-weight:bold;color:#43a047}
@@ -30,6 +59,7 @@ h1{flex:1;margin:0;text-align:center}
 #cheer.on{display:flex;animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 #tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#tools.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #tools .nav-btn{min-width:0;min-height:60px;padding:4px;flex-direction:column;line-height:1.15;white-space:nowrap;font-size:clamp(13px,4vw,16px)}
 #tools .nav-btn b{font-size:24px;font-weight:normal}
 #tools .nav-btn{background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14);border-radius:18px}
@@ -39,7 +69,7 @@ h1{flex:1;margin:0;text-align:center}
 <body>
 <header>
  <button id="up" class="nav-btn" type="button">⬅ Înapoi</button>
- <h1 id="title">✏️ Scriu</h1>
+ <h1 id="title">✏️ Scriu și învăț</h1>
 </header>
 
 <div id="list">
@@ -50,12 +80,43 @@ h1{flex:1;margin:0;text-align:center}
   <button type="button" class="tile" data-c="mici"><i>🔡</i>Litere mici<small></small></button>
   <button type="button" class="tile" data-c="manamari"><i>🖋️</i>De mână, mari<small></small></button>
   <button type="button" class="tile" data-c="manamici"><i>✍️</i>De mână, mici<small></small></button>
+  <button type="button" class="tile" data-go="words"><i>📝</i>Numele meu</button>
+  <button type="button" class="tile" data-go="count"><i>🍓</i>Numără și scrie</button>
+  <button type="button" class="tile" data-go="sound"><i>👂</i>Primul sunet</button>
  </div>
  <div id="glyphs" class="tiles" hidden></div>
 </div>
 
+<div id="words" class="game" hidden>
+ <div id="styles" role="group" aria-label="Cum scriem">
+  <button type="button" class="nav-btn" data-s="mari">ABC</button>
+  <button type="button" class="nav-btn" data-s="mici">abc</button>
+  <button type="button" class="nav-btn" data-s="mana">de mână</button>
+ </div>
+ <form id="nameform" hidden autocomplete="off">
+  <label for="nameinput">Numele copilului</label>
+  <input id="nameinput" type="text" maxlength="12" autocapitalize="words" autocorrect="off" spellcheck="false">
+  <button type="submit" class="nav-btn">Gata</button>
+ </form>
+ <div id="wordlist" class="tiles"></div>
+ <button type="button" class="nav-btn" id="rename" hidden>👨‍👩‍👧 Schimbă numele</button>
+</div>
+
+<div id="count" class="game" hidden>
+ <p class="hint">Atinge-le pe rând și numără</p>
+ <div id="things"></div>
+</div>
+
+<div id="sound" class="game" hidden>
+ <button type="button" id="pic" aria-label="Ascultă din nou"></button>
+ <p id="word"></p>
+ <div id="choices"></div>
+ <p class="hint">Cu ce sunet începe? Atinge poza ca să auzi din nou.</p>
+</div>
+
 <div id="trace" hidden>
- <div id="paper"><canvas id="cv"></canvas><div id="cheer">⭐<small></small></div></div>
+ <div id="strip" hidden></div>
+ <div id="paper"><canvas id="cv"></canvas><div id="cheer"><span>⭐</span><small></small></div></div>
  <div id="tools">
   <button type="button" class="nav-btn" id="prev" aria-label="Cel dinainte"><b>◀</b></button>
   <button type="button" class="nav-btn" id="show"><b>👆</b>Arată-mi</button>
@@ -67,9 +128,11 @@ h1{flex:1;margin:0;text-align:center}
 <script src="nav.js" data-active="invata"></script>
 <script src="../config.js"></script>
 <script src="../admin.js"></script>
+<script src="../gate.js"></script>
 <script src="../credits.js"></script>
 <script src="../playtime.js"></script>
 <script src="scrie-mana.js"></script>
 <script src="scrie.js"></script>
+<script src="scrie-jocuri.js"></script>
 </body>
 </html>
