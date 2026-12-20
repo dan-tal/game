@@ -30,7 +30,9 @@ var Progress = (function () {
     arithmetic: '🧮 Calcule',
     sequence: '📈 Șiruri de numere',
     nextnumber: '➡️ Ce număr urmează',
-    biggest: '🏆 Cel mai mare număr'
+    biggest: '🏆 Cel mai mare număr',
+    handdigits: '✍️ Cifre scrise de mână (din auz)',
+    handmath: '✍️ Calcule scrise de mână'
   };
 
   var data = null;

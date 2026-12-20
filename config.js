@@ -54,6 +54,11 @@ var AppConfig = {
   // true = meniul arata TOATE jocurile, nu doar pe cele potrivite varstei
   SHOW_ALL_GAMES: false,
 
+  // "Doar scriere de mână" (panoul de parinti): copilul vede doar pagina Scrie (lock.js).
+  // WRITING_FOCUS: 'cifre' = cifre, numere dictate si calcule scrise de mana; 'tot' = si litere, cuvinte
+  WRITING_ONLY: false,
+  WRITING_FOCUS: 'cifre',
+
   // profil de dificultate dupa treapta de varsta (vezi ChildAge.tier):
   //   speed          — multiplicator pentru viteza jocurilor cu reflexe
   //   extraLives     — vieti in plus fata de NORMAL_MAX_LIVES

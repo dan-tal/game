@@ -213,6 +213,33 @@
     mount('cardProgress', nodes);
   }
 
+  // ---------- 2b. Doar scriere de mana (lock.js il aplica pe fiecare pagina a copilului) ----------
+  function renderWriting() {
+    var on = AppConfig.WRITING_ONLY === true;
+    var nodes = [
+      el('h2', { text: '✍️ Doar scriere de mână' }),
+      el('p', { class: 'admHint', text: 'Copilul vede doar tabul Scrie: scrie cifre cu degetul, scrie numerele pe care i le spune vocea și scrie de mână rezultatul la calcule. Jocurile, coloratul și Învață se deschid din nou doar după ce oprești aici.' }),
+      switchRow('Doar scriere de mână', on ? 'Pornit: restul aplicației e închis' : 'Oprit: toată aplicația e deschisă', on, function (v) {
+        setValues({ WRITING_ONLY: v });
+        renderWriting();
+      })
+    ];
+    if (on) {
+      var focus = AppConfig.WRITING_FOCUS === 'tot' ? 'tot' : 'cifre';
+      var wrap = el('div', { class: 'admPresets' });
+      [{ id: 'cifre', title: '🔢 Cifre și calcule', desc: 'Doar cifre, numere dictate, numărat și calcule scrise de mână.' },
+        { id: 'tot', title: '🔠 Tot scrisul', desc: 'Și litere, litere de mână, numele lui și cuvinte.' }].forEach(function (p) {
+        wrap.appendChild(el('button', {
+          type: 'button', class: 'admPreset', 'aria-pressed': focus === p.id ? 'true' : 'false',
+          onclick: function () { setValues({ WRITING_FOCUS: p.id }); renderWriting(); }
+        }, [el('b', { text: p.title }), el('span', { text: p.desc })]));
+      });
+      nodes.push(wrap);
+      nodes.push(el('p', { class: 'admHint', text: 'Calculele urcă singure de nivel când îi ies din prima și coboară când are nevoie de ajutor. Rezultatele apar mai sus, la „Ce a exersat”.' }));
+    }
+    mount('cardWriting', nodes);
+  }
+
   // ---------- 3. Timp de joc ----------
   function renderTime() {
     var enabled = AppConfig.PLAY_MAX_MINUTES > 0;
@@ -392,6 +419,7 @@
 
   renderChild();
   renderProgress();
+  renderWriting();
   renderTime();
   renderLevel();
   renderGames();

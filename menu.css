@@ -12,6 +12,7 @@
 #bottomNav [data-k="planse"]{--c:#ffe3d6;--on:#f4622f}
 #bottomNav [data-k="cauta"]{--c:#d8ecfc;--on:#1c7fd6}
 #bottomNav [data-k="invata"]{--c:#ece0fa;--on:#8a4fd0}
+#bottomNav [data-k="scrie"]{--c:#d6f3ee;--on:#11897a}
 /* unde sunt acum: buton plin */
 #bottomNav>.on{background:var(--on);color:#fff}
 #bottomNav>[data-k="parinti"]{--c:#f1f1f1;--on:#777;flex:0 0 40px}
@@ -24,5 +25,7 @@
 /* "Caută" are buton separat doar pe telefon; pe ecran mare cautarea e sus in pagina */
 #bottomNav>[data-k="cauta"]{display:none}
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){#bottomNav>[data-k="cauta"]{display:flex}}
-@media (max-width:340px){#bottomNav{gap:3px}#bottomNav .lb{font-size:9.5px}#bottomNav>[data-k="planse"]{flex-grow:1.25}}
+/* pe telefon sunt 6 butoane + rotita: fiecare isi ia latimea dupa eticheta ("Colorează" e cea mai lunga) */
+@media (max-width:420px){#bottomNav{gap:3px;padding-left:3px;padding-right:3px}#bottomNav>*{flex:1 1 auto;min-width:44px}#bottomNav .lb{font-size:10.5px}#bottomNav .ic{font-size:26px}}
+@media (max-width:340px){#bottomNav .lb{font-size:9.5px}}
 @media print{#bottomNav{display:none}}
