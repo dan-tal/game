@@ -209,6 +209,7 @@
   function title(text) { $('title').textContent = text; }
   function panel(id) {
     PANELS.forEach(function (p) { $(p).hidden = p !== id; });
+    $('task').hidden = true; // enuntul de deasupra foii: doar la scrisul liber (scrie-cifre.js)
   }
   function svgFor(strokes, lined, width, color) {
     var d = strokes.map(function (s) { return 'M' + s.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }).join('');
@@ -223,9 +224,20 @@
   }
   function setOf(id) { var set = SETS[id]; set.id = id; return set; }
 
+  // "doar scriere de mână" din panoul de parinti (lock.js): fara "Inapoi" spre restul aplicatiei,
+  // iar cu "Cifre și calcule" doar tile-urile cu cifre
+  var lock = window.WritingLock || { on: false };
+  var DIGIT_TILES = ['cifre', 'dictare', 'calcul', 'count'];
+  if (lock.on && lock.focus !== 'tot') {
+    Array.prototype.forEach.call($('cats').children, function (b) {
+      b.hidden = DIGIT_TILES.indexOf(b.dataset.c || b.dataset.go) < 0;
+    });
+  }
+
   screens.cats = function () {
     panel('list'); $('cats').hidden = false; $('glyphs').hidden = true;
     title('✏️ Scriu și învăț');
+    $('up').hidden = lock.on;
     Array.prototype.forEach.call($('cats').querySelectorAll('[data-c]'), function (b) {
       var s = SETS[b.dataset.c];
       var n = s.keys.filter(function (k) { return done[b.dataset.c + k]; }).length;
@@ -256,7 +268,7 @@
     speak(set.name(k));
   };
 
-  function show(st) { view = st.s; screens[st.s](st); }
+  function show(st) { view = st.s; $('up').hidden = false; screens[st.s](st); }
   function go(st) { history.pushState(st, ''); show(st); }
   function move(step) { // semnul urmator / dinainte, in aceeasi categorie
     var st = history.state, n = SETS[st.c].keys.length;
@@ -286,8 +298,9 @@
   function layout() {
     var r = $('paper').getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-    scale = Math.min(cv.width / 112, cv.height / 162);
-    ox = (cv.width - 100 * scale) / 2;
+    var w = (job && job.width) || 100; // scrisul liber are o casuta de 100 pentru fiecare cifra
+    scale = Math.min(cv.width / (w + 12), cv.height / 162);
+    ox = (cv.width - w * scale) / 2;
     oy = (cv.height - 150 * scale) / 2 - 3 * scale; // cutia e 0..150
     draw();
   }
@@ -329,6 +342,7 @@
         ctx.beginPath(); ctx.moveTo(0, oy + y * scale); ctx.lineTo(cv.width, oy + y * scale); ctx.stroke();
       });
     }
+    if (job.free) { drawFree(); return; }
     // conturul: bandă închisă la culoare, apoi interiorul alb peste. Literele de mână au bucle,
     // deci banda e mai subțire, ca buclele să rămână deschise
     var thin = job.thin;
@@ -349,6 +363,25 @@
       }
     }
     if (demo) dot(demo, 7, 'rgba(255,111,0,0.9)');
+    ctx.setLineDash([]);
+  }
+
+  // scrisul liber: căsuțe (una pe cifră), eventual cifrele de ajutor estompate, și cerneala
+  function drawFree() {
+    ctx.setLineDash([]);
+    for (var c = 0; c < job.cells; c++) {
+      var x = ox + (c * 100 + 7) * scale, y = oy + 18 * scale, w = 86 * scale, h = 124 * scale, r = 12 * scale;
+      ctx.lineWidth = 2 * scale; ctx.strokeStyle = '#ffd27a'; ctx.fillStyle = '#fffaf0';
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    if (job.guide) {
+      job.guide.forEach(function (s) { paint(s, 15, '#efe6da'); });
+      job.guide.forEach(function (s) { paint(s, 1.4, '#c9b8a6', true); });
+    }
+    ink.forEach(function (s) { paint(s.length > 1 ? s : [s[0], s[0]], 6, complete ? '#2e9e55' : '#1e63d6'); });
     ctx.setLineDash([]);
   }
 
@@ -377,9 +410,14 @@
     strokes = next.data.map(function (s) { return resample(s, next.thin ? 3 : 4); });
     layout();
   }
-  function tools(all) { // sagetile ◀ ▶ doar cand se scrie semn cu semn
-    $('prev').hidden = $('next').hidden = !all;
-    $('tools').classList.toggle('two', !all);
+  // sagetile ◀ ▶ doar cand se scrie semn cu semn (true); 'free' = scris liber: Șterge, Ajutor, Gata
+  function tools(all) {
+    var free = all === 'free';
+    $('prev').hidden = $('next').hidden = all !== true;
+    $('show').hidden = free;
+    $('help').hidden = $('check').hidden = !free;
+    $('tools').classList.toggle('two', all === false);
+    $('tools').classList.toggle('three', free);
   }
 
   // degetul a ajuns în punctul q: înaintează pe trăsătura curentă (poate sări cel mult 2 puncte)
@@ -411,15 +449,21 @@
     e.preventDefault();
     cancelAnimationFrame(demoFrame); demo = null;
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ }
-    drawing = e.pointerId; last = toBox(e); ink.push([last]); advance(last); draw();
+    drawing = e.pointerId; last = toBox(e); ink.push([last]);
+    if (job.free) { if (job.onDown) job.onDown(); } else advance(last);
+    draw();
   });
   cv.addEventListener('pointermove', function (e) {
     if (drawing === false || drawing !== e.pointerId) return;
     var p = toBox(e), d = Math.hypot(p[0] - last[0], p[1] - last[1]), n = Math.max(1, Math.ceil(d / 2));
-    for (var i = 1; i <= n; i++) advance([last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n]);
+    if (!job.free) for (var i = 1; i <= n; i++) advance([last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n]);
     ink[ink.length - 1].push(p); last = p; draw();
   });
-  function lift(e) { if (drawing === e.pointerId) drawing = false; }
+  function lift(e) {
+    if (drawing !== e.pointerId) return;
+    drawing = false;
+    if (job.free && job.onLift) job.onLift();
+  }
   cv.addEventListener('pointerup', lift);
   cv.addEventListener('pointercancel', lift);
 
@@ -459,9 +503,13 @@
   // ce folosesc celelalte ecrane (scrie-jocuri.js)
   window.Scriu = {
     $: $, screens: screens, sets: SETS, done: done, go: go, show: show, panel: panel, title: title, svgFor: svgFor,
-    trace: trace, tools: tools, cheer: cheer, later: later, stop: stop, speak: speak, star: star,
+    trace: trace, tools: tools, cheer: cheer, later: later, stop: stop, speak: speak, star: star, press: press,
+    // scrisul liber (scrie-cifre.js): ce a scris copilul, șterge foaia, "gata, a reușit"
+    ink: function () { return ink; },
+    wipe: function () { reset(); draw(); },
+    finish: function () { complete = true; drawing = false; draw(); },
     boot: function () {
-      var direct = { '#cuvinte': 'words', '#numara': 'count', '#sunet': 'sound' }[location.hash];
+      var direct = { '#cuvinte': 'words', '#numara': 'count', '#sunet': 'sound', '#dictare': 'dictare', '#calcul': 'calcul' }[location.hash];
       history.replaceState({ s: 'cats' }, '', location.pathname);
       show({ s: 'cats' });
       if (direct) go({ s: direct });
