@@ -118,7 +118,7 @@ try {
     html.replace(/(?:src|href)="([^":#?]+\.(?:js|css|svg|png|webp|webmanifest))"/g, function (_, f) {
       if (!fs.existsSync(path.join(ROOT, 'dist', f))) bad('dist/' + page + ' trimite la ' + f + ', care lipseste din dist/');
     });
-    if (/<script src="(?!version\.js)[^"]*\.js"><\/script>/.test(html) && page === 'index.html' && !/<script src="index\.[0-9a-f]{10}\.js">/.test(html)) bad('dist/index.html nu are pachetul de scripturi');
+    if (/<script src="(?!version\.js)[^"]*\.js"><\/script>/.test(html) && page === 'index.html' && !/<script src="index\.(\d+\.)?[0-9a-f]{10}\.js">/.test(html)) bad('dist/index.html nu are pachetul de scripturi');
   });
 } catch (e) { bad('build: ' + String(e.stderr || e.message).split('\n').slice(0, 3).join(' ')); }
 
